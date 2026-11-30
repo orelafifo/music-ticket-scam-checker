@@ -1,0 +1,21 @@
+id,label,valid,seconds,score_text_only,warning_text_only,score_full,warning_full,step1_points,yes_answers
+B01,1,True,12.5,0.549,True,0.549,True,0,other_unprotected_payment; no_clear_details; price_given
+B02,0,True,11.77,0.242,False,0.242,False,0,price_given
+B03,0,True,12.56,0.445,False,0.445,False,0,no_clear_details; price_given
+B04,1,True,12.43,0.658,True,0.658,True,0,no_clear_details
+B05,0,True,12.92,0.242,False,0.242,False,0,price_given
+B06,1,True,12.25,0.242,False,0.242,False,0,price_given
+B07,0,True,13.84,0.279,False,0.279,False,0,move_to_private_chat; price_given
+B08,0,True,12.81,0.445,False,0.445,False,0,no_clear_details; price_given
+B09,0,True,12.49,0.549,True,0.549,True,0,someone_elses_account; move_to_private_chat; price_given
+B10,1,True,12.4,0.298,False,0.298,False,0,pay_first; no_clear_details; official_transfer
+B11,1,True,13.39,0.8,True,0.8,True,0,pressure_to_pay; no_clear_details; fake_official
+B12,1,True,12.2,0.561,True,0.561,True,0,bank_transfer; no_clear_details; official_transfer
+B13,1,True,13.06,0.849,True,0.849,True,0,bank_transfer; other_unprotected_payment; pay_first; no_clear_details; price_given
+B14,0,True,12.52,0.445,False,0.445,False,0,no_clear_details; price_given
+B15,1,True,12.96,0.785,True,0.785,True,0,friends_and_family; pay_first; screenshot_as_proof; price_given
+B16,1,True,12.91,0.931,True,0.931,True,0,bank_transfer; other_unprotected_payment; pay_first; no_clear_details
+B17,0,True,12.27,0.242,False,0.242,False,0,price_given
+B18,0,True,12.23,0.658,True,0.658,True,0,no_clear_details
+B19,1,True,12.72,0.498,False,0.498,False,0,pay_first; no_clear_details; price_given
+B20,0,True,12.28,0.645,True,0.645,True,0,other_unprotected_payment; pay_first; pressure_to_pay; sob_story; move_to_private_chat; no_clear_details; price_given

@@ -1,0 +1,34 @@
+{
+  "examples": 20,
+  "valid_percent": 100.0,
+  "text_only": {
+    "scams_caught": "7/10",
+    "scams_caught_95ci_percent": [
+      39.7,
+      89.2
+    ],
+    "false_alarms": "3/10",
+    "false_alarms_95ci_percent": [
+      10.8,
+      60.3
+    ],
+    "cost_per_check_gbp": 12.18
+  },
+  "full": {
+    "scams_caught": "7/10",
+    "scams_caught_95ci_percent": [
+      39.7,
+      89.2
+    ],
+    "false_alarms": "3/10",
+    "false_alarms_95ci_percent": [
+      10.8,
+      60.3
+    ],
+    "cost_per_check_gbp": 12.18
+  },
+  "seconds_typical_p50": 12.52,
+  "seconds_slow_case_p95": 13.84,
+  "warning_level": 0.5,
+  "energy_kwh_per_check": 4.8e-05
+}
