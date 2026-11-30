@@ -1,0 +1,8 @@
+{
+  "data/step2/blind_test_2.csv": "c5b0879c2e3e55c77c20549af8b48acf00879e5089e23c89adb871f42d5ab2f1",
+  "models/scoring_qwen_rag.json": "2c54b55ea17109f224e2917fa0b7cae153410a4fcd7b8ff3f8bd5e6c4797f67a",
+  "scam_checker/scoring/questions.py": "f6e278920a16e3e88cdeb6766ba141e15ad00f742c13c29930687dfd86088248",
+  "scam_checker/scoring/ask_ai.py": "bae072e25ee1a1b1dbee8fde41ab96b2aed773a732cfcf6fa5b3eb4dbf9acfbf",
+  "scam_checker/scoring/step1_signals.py": "5d2823a696a229ecfe13f2f6b46e52adf4c02218c15120e3e17fd02221f2747a",
+  "data/step2/rag_library.csv": "6ebdae1fcd056362f5989a7f8a9759ad498108f96443fa61f967b2cbccbee4d8"
+}

@@ -47,3 +47,15 @@ def test_extra_check_examples_have_every_step1_answer_readable(monkeypatch):
     scoring = final_test.ScoringModel.load(final_test.SCORING_FILE)
     rows = final_test.run(examples, {e["id"]: e for e in examples}, scoring)
     assert any(float(r["step1_points"]) != 0 for r in rows)
+
+
+def test_blind_test_2_needs_a_lock_and_runs_only_once(tmp_path, monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(final_test, "OUT", tmp_path)
+    monkeypatch.setattr(final_test, "BLIND2_LOCK", tmp_path / "lock.json")
+    with pytest.raises(SystemExit, match="Lock first"):
+        final_test.blind_test_2(lock=False)
+    (tmp_path / "blind_test_2_results.csv").write_text("done")
+    with pytest.raises(SystemExit, match="only run once"):
+        final_test.blind_test_2(lock=False)

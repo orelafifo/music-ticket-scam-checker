@@ -2,6 +2,7 @@
 
     python scripts/final_test_chart.py
     python scripts/final_test_chart.py --name extra_check   # the extra check after the final test
+    python scripts/final_test_chart.py --name blind_test_2  # blind test 2
 
 Saves:
   outputs/final_test_results.png         scams caught and false alarms, text only vs full pipeline, with 95% ranges
@@ -24,6 +25,7 @@ OUT = Path("outputs")
 TITLES = {
     "final_test": "Final blind test: 40 locked examples (20 scams, 20 genuine), run once",
     "extra_check": "Extra check after the final test: 20 made-up examples, every Step 1 field filled",
+    "blind_test_2": "Blind test 2: 20 new real examples (10 scams, 10 genuine), run once",
 }
 # Same colours as the other Step 2 charts: validated categorical slots 1-2, text in ink colours.
 TEXT_ONLY, FULL = "#2a78d6", "#eb6834"

@@ -6,6 +6,8 @@ Rules: docs/step2_final_test_rules.md (written before the locked set was opened)
     python scripts/final_test.py --lock                 # after checking the Step 1 details: record fingerprints
     python scripts/final_test.py                        # the final test (once)
     python scripts/final_test.py --check data/step2/extra_check.csv   # extra check after the final test
+    python scripts/final_test.py --blind2 --lock        # blind test 2: lock the new examples and the code
+    python scripts/final_test.py --blind2               # blind test 2 (once)
 
 The extra check runs the same pipeline on made-up examples that have every Step 1 field filled and their
 own label column. It can be run again, and saves to outputs/extra_check_*, never over the final test results.
@@ -48,6 +50,15 @@ PRACTICE = Path("data/step2/practice_set.csv")
 LOCK_FILE = Path("data/step2/final_test_lock.json")
 SCORING_FILE = Path("models/scoring_qwen_rag.json")
 OUT = Path("outputs")
+BLIND2 = Path("data/step2/blind_test_2.csv")
+BLIND2_LOCK = Path("data/step2/blind_test_2_lock.json")
+# Blind test 2 also locks the code that decides the result, so it's on record that nothing changed after collection.
+BLIND2_CODE = [
+    Path("scam_checker/scoring/questions.py"),
+    Path("scam_checker/scoring/ask_ai.py"),
+    Path("scam_checker/scoring/step1_signals.py"),
+    Path("data/step2/rag_library.csv"),
+]
 RESULTS = OUT / "final_test_results.csv"
 SUMMARY = OUT / "final_test_summary.json"
 COST_FALSE_ALARM_GBP = 20
@@ -164,7 +175,11 @@ def main() -> None:
     parser.add_argument("--lock", action="store_true", help="record the fingerprints of the test files")
     parser.add_argument("--try-on-practice", type=int, metavar="N", help="check it works on N practice examples")
     parser.add_argument("--check", type=Path, metavar="FILE", help="extra check on made-up examples (after the test)")
+    parser.add_argument("--blind2", action="store_true", help="blind test 2 on new real examples (run once)")
     args = parser.parse_args()
+    if args.blind2:
+        blind_test_2(args.lock)
+        return
     files = {path.name: path for path in (LOCKED, STEP1_DETAILS, SCORING_FILE)}
 
     if args.lock:
@@ -203,6 +218,32 @@ def main() -> None:
         tracker.stop()
         summary["energy_kwh_per_check"] = round(tracker.final_emissions_data.energy_consumed / len(rows), 6)
     save(rows, summary, RESULTS, SUMMARY)
+
+
+def blind_test_2(lock: bool) -> None:
+    files = {str(path): path for path in (BLIND2, SCORING_FILE, *BLIND2_CODE)}
+    if lock:
+        BLIND2_LOCK.write_text(json.dumps({name: fingerprint(path) for name, path in files.items()}, indent=2))
+        print(f"Locked: {BLIND2_LOCK}. Commit it now, before running blind test 2.")
+        return
+    results, summary_file = OUT / "blind_test_2_results.csv", OUT / "blind_test_2_summary.json"
+    if results.exists():
+        raise SystemExit(f"Blind test 2 has already been run ({results}). It is only run once.")
+    if not BLIND2_LOCK.exists():
+        raise SystemExit("Lock first: python scripts/final_test.py --blind2 --lock (then commit).")
+    locked = json.loads(BLIND2_LOCK.read_text())
+    changed = [name for name, path in files.items() if locked.get(name) != fingerprint(path)]
+    if changed:
+        raise SystemExit(f"Stopped: these files changed after they were locked: {', '.join(changed)}")
+    examples = read_csv(BLIND2)
+    scoring = ScoringModel.load(SCORING_FILE)
+    tracker = start_energy_meter("blind-test-2")
+    rows = run(examples, {row["id"]: row for row in examples}, scoring)
+    summary = summarise(rows, scoring)
+    if tracker:
+        tracker.stop()
+        summary["energy_kwh_per_check"] = round(tracker.final_emissions_data.energy_consumed / len(rows), 6)
+    save(rows, summary, results, summary_file)
 
 
 def save(rows: list[dict], summary: dict, results: Path, summary_file: Path) -> None:
