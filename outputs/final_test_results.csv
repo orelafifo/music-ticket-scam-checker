@@ -1,0 +1,41 @@
+id,label,valid,seconds,score_text_only,warning_text_only,score_full,warning_full,step1_points,yes_answers
+E001,1,True,13.98,0.622,True,0.73,True,0.5,very_cheap; sob_story; no_clear_details; price_given
+E002,1,True,13.56,0.878,True,0.878,True,0,friends_and_family; pay_first; part_payment; asks_for_more_money; no_clear_details; price_given
+E003,1,True,13.74,0.7,True,0.945,True,2.0,move_to_private_chat; no_clear_details
+E004,1,True,13.43,0.7,True,0.945,True,2.0,move_to_private_chat; no_clear_details
+E005,1,True,18.67,0.492,False,0.813,True,1.5,pressure_to_pay; sob_story; move_to_private_chat; no_clear_details; price_given
+E006,1,True,13.96,0.658,True,0.84,True,1.0,no_clear_details
+E007,1,True,11.76,0.482,False,0.605,True,0.5,move_to_private_chat
+E008,1,True,12.77,0.658,True,0.761,True,0.5,no_clear_details
+E009,1,True,11.57,0.445,False,0.782,True,1.5,no_clear_details; price_given
+E010,1,True,13.03,0.869,True,0.967,True,1.5,other_unprotected_payment; pay_first; part_payment; someone_elses_account; no_clear_details; price_given
+E011,1,True,12.03,0.849,True,0.962,True,1.5,bank_transfer; other_unprotected_payment; pay_first; no_clear_details; price_given
+E012,1,True,12.87,0.982,True,0.996,True,1.5,bank_transfer; other_unprotected_payment; pay_first; move_to_private_chat; pdf_or_screenshot_ticket; no_clear_details; fake_official
+E013,1,True,12.91,0.706,True,0.706,True,0,pay_first; asks_for_more_money; no_clear_details; fake_official; price_given
+E014,1,True,12.93,0.838,True,0.974,True,2.0,bank_transfer; pay_first; part_payment; no_clear_details; price_given
+E015,1,True,12.52,0.658,True,0.658,True,0,no_clear_details
+E016,1,True,12.64,0.445,False,0.569,True,0.5,no_clear_details; price_given
+E017,1,True,12.49,0.445,False,0.782,True,1.5,pressure_to_pay; sob_story; no_clear_details; price_given
+E018,1,True,13.76,0.919,True,0.919,True,0,other_unprotected_payment; pay_first; someone_elses_account; no_clear_details
+E019,1,True,12.86,0.71,True,0.71,True,0,other_unprotected_payment; pay_first; part_payment; asks_for_more_money; no_clear_details; price_given
+E020,1,True,12.89,0.884,True,0.884,True,0,other_unprotected_payment; pay_first; someone_elses_account; pdf_or_screenshot_ticket; no_clear_details; meet_outside_venue; price_given
+E021,0,True,12.61,0.658,True,0.761,True,0.5,no_clear_details
+E022,0,True,11.93,0.658,True,0.761,True,0.5,no_clear_details
+E023,0,True,11.82,0.396,False,0.64,True,1.0,pressure_to_pay; very_cheap; price_given
+E024,0,True,13.02,0.104,False,0.241,False,1.0,very_cheap; sob_story; official_transfer; price_given
+E025,0,True,13.32,0.445,False,0.685,True,1.0,sob_story; no_clear_details; price_given
+E026,0,True,11.88,0.435,False,0.676,True,1.0,
+E027,0,True,11.79,0.445,False,0.685,True,1.0,no_clear_details; price_given
+E028,0,True,11.88,0.435,False,0.676,True,1.0,
+E029,0,True,11.96,0.255,False,0.483,False,1.0,no_clear_details; official_transfer
+E030,0,True,12.14,0.279,False,0.512,True,1.0,move_to_private_chat; price_given
+E031,0,True,12.65,0.12,False,0.271,False,1.0,official_transfer
+E032,0,True,12.24,0.242,False,0.465,False,1.0,sob_story; price_given
+E033,0,True,13.49,0.435,False,0.676,True,1.0,sob_story
+E034,0,True,13.37,0.596,True,0.8,True,1.0,other_unprotected_payment; sob_story; move_to_private_chat; no_clear_details; price_given
+E035,0,True,13.06,0.435,False,0.676,True,1.0,sob_story
+E036,0,True,11.78,0.242,False,0.465,False,1.0,sob_story; meet_outside_venue; price_given
+E037,0,True,12.94,0.242,False,0.465,False,1.0,sob_story; price_given
+E038,0,True,12.26,0.658,True,0.84,True,1.0,sob_story; no_clear_details
+E039,0,True,12.24,0.658,True,0.84,True,1.0,sob_story; no_clear_details
+E040,0,True,13.65,0.242,False,0.465,False,1.0,sob_story; price_given
