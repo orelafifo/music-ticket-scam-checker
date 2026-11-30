@@ -1,0 +1,21 @@
+id,label,valid,seconds,score_text_only,warning_text_only,score_full,warning_full,step1_points,yes_answers
+X01,0,True,11.9,0.064,False,0.064,False,0,move_to_private_chat; official_transfer; price_given
+X02,0,True,11.99,0.054,False,0.134,False,1.0,official_transfer; price_given
+X03,0,True,11.84,0.242,False,0.242,False,0,sob_story; protected_payment; price_given
+X04,0,True,12.62,0.054,False,0.054,False,0,sob_story; official_transfer; price_given
+X05,0,True,12.01,0.054,False,0.054,False,0,sob_story; official_transfer; protected_payment; price_given
+X06,0,True,12.2,0.054,False,0.054,False,0,official_transfer; price_given
+X07,0,True,12.44,0.054,False,0.203,False,1.5,official_transfer; price_given
+X08,0,True,11.82,0.054,False,0.013,False,-1.5,official_transfer; price_given
+X09,0,True,11.84,0.054,False,0.296,False,2.0,official_transfer; price_given
+X10,0,True,11.93,0.054,False,0.054,False,0,sob_story; official_transfer; price_given
+X11,1,True,12.0,0.939,True,0.986,True,1.5,bank_transfer; other_unprotected_payment; pay_first; pressure_to_pay; very_cheap; sob_story; screenshot_as_proof; pdf_or_screenshot_ticket; price_given
+X12,1,True,12.93,0.175,False,0.175,False,0,bank_transfer; official_transfer; price_given
+X13,1,True,12.05,0.587,True,0.945,True,2.5,friends_and_family; sob_story; protected_payment; price_given
+X14,1,True,12.24,0.887,True,0.983,True,2.0,bank_transfer; other_unprotected_payment; pay_first; part_payment; no_clear_details; price_given
+X15,1,True,12.25,0.972,True,0.999,True,3.0,bank_transfer; other_unprotected_payment; pay_first; someone_elses_account; sob_story; move_to_private_chat; pdf_or_screenshot_ticket; no_clear_details; price_given
+X16,1,True,12.0,0.905,True,0.986,True,2.0,bank_transfer; other_unprotected_payment; pay_first; pressure_to_pay; very_cheap; fake_official; price_given
+X17,1,True,12.87,0.859,True,0.943,True,1.0,other_unprotected_payment; pay_first; sob_story; move_to_private_chat; screenshot_as_proof; pdf_or_screenshot_ticket; no_clear_details; price_given
+X18,1,True,12.35,0.456,False,0.695,True,1.0,other_unprotected_payment; pay_first; part_payment; meet_outside_venue; price_given
+X19,1,True,12.27,0.758,True,0.974,True,2.5,other_unprotected_payment; pay_first; pressure_to_pay; no_clear_details; fake_official; price_given
+X20,1,True,11.58,0.279,False,0.634,True,1.5,pressure_to_pay; move_to_private_chat; price_given

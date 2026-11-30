@@ -37,3 +37,13 @@ def test_practice_dry_run_counts_both_ways(monkeypatch):
     summary = final_test.summarise(rows, scoring)
     assert summary["examples"] == 2 and summary["valid_percent"] == 100
     assert set(summary) >= {"text_only", "full", "seconds_typical_p50"}
+
+
+def test_extra_check_examples_have_every_step1_answer_readable(monkeypatch):
+    examples = final_test.read_csv(final_test.Path("data/step2/extra_check.csv"))
+    assert len(examples) == 20 and {e["label"] for e in examples} == {"0", "1"}
+    monkeypatch.setattr(final_test, "make_asker", lambda name: FakeAsker())
+    monkeypatch.setattr(final_test, "ask_with_retries", lambda asker, prompt: (asker.ask(prompt), 1.0))
+    scoring = final_test.ScoringModel.load(final_test.SCORING_FILE)
+    rows = final_test.run(examples, {e["id"]: e for e in examples}, scoring)
+    assert any(float(r["step1_points"]) != 0 for r in rows)

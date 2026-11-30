@@ -5,6 +5,10 @@ Rules: docs/step2_final_test_rules.md (written before the locked set was opened)
     python scripts/final_test.py --try-on-practice 3   # check it works, on practice examples only
     python scripts/final_test.py --lock                 # after checking the Step 1 details: record fingerprints
     python scripts/final_test.py                        # the final test (once)
+    python scripts/final_test.py --check data/step2/extra_check.csv   # extra check after the final test
+
+The extra check runs the same pipeline on made-up examples that have every Step 1 field filled and their
+own label column. It can be run again, and saves to outputs/extra_check_*, never over the final test results.
 
 Results are reported two ways on the same 40: text only (AI answers + scoring) and full pipeline
 (plus the Step 1 points). The event check and website records are not used (see the rules).
@@ -43,8 +47,9 @@ STEP1_DETAILS = Path("data/step2/locked_test_step1.csv")
 PRACTICE = Path("data/step2/practice_set.csv")
 LOCK_FILE = Path("data/step2/final_test_lock.json")
 SCORING_FILE = Path("models/scoring_qwen_rag.json")
-RESULTS = Path("outputs/final_test_results.csv")
-SUMMARY = Path("outputs/final_test_summary.json")
+OUT = Path("outputs")
+RESULTS = OUT / "final_test_results.csv"
+SUMMARY = OUT / "final_test_summary.json"
 COST_FALSE_ALARM_GBP = 20
 
 
@@ -158,6 +163,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lock", action="store_true", help="record the fingerprints of the test files")
     parser.add_argument("--try-on-practice", type=int, metavar="N", help="check it works on N practice examples")
+    parser.add_argument("--check", type=Path, metavar="FILE", help="extra check on made-up examples (after the test)")
     args = parser.parse_args()
     files = {path.name: path for path in (LOCKED, STEP1_DETAILS, SCORING_FILE)}
 
@@ -167,6 +173,12 @@ def main() -> None:
         return
 
     scoring = ScoringModel.load(SCORING_FILE)
+    if args.check:
+        examples = read_csv(args.check)
+        rows = run(examples, {row["id"]: row for row in examples}, scoring)
+        summary = summarise(rows, scoring)
+        save(rows, summary, OUT / "extra_check_results.csv", OUT / "extra_check_summary.json")
+        return
     if args.try_on_practice:
         practice = [r for r in read_csv(PRACTICE) if r["music_event"] == "yes"][: args.try_on_practice]
         rows = run(practice, {}, scoring)  # no Step 1 details for practice examples
@@ -190,14 +202,18 @@ def main() -> None:
     if tracker:
         tracker.stop()
         summary["energy_kwh_per_check"] = round(tracker.final_emissions_data.energy_consumed / len(rows), 6)
-    RESULTS.parent.mkdir(exist_ok=True)
-    with RESULTS.open("w", encoding="utf-8", newline="") as file:
+    save(rows, summary, RESULTS, SUMMARY)
+
+
+def save(rows: list[dict], summary: dict, results: Path, summary_file: Path) -> None:
+    results.parent.mkdir(exist_ok=True)
+    with results.open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    SUMMARY.write_text(json.dumps(summary, indent=2))
+    summary_file.write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
-    print(f"Saved {RESULTS} and {SUMMARY}.")
+    print(f"Saved {results} and {summary_file}.")
 
 
 if __name__ == "__main__":

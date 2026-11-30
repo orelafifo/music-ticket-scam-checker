@@ -1,6 +1,7 @@
 """Charts for the final blind test (run after scripts/final_test.py).
 
     python scripts/final_test_chart.py
+    python scripts/final_test_chart.py --name extra_check   # the extra check after the final test
 
 Saves:
   outputs/final_test_results.png         scams caught and false alarms, text only vs full pipeline, with 95% ranges
@@ -9,6 +10,7 @@ Saves:
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -19,7 +21,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 OUT = Path("outputs")
-SUMMARY, RESULTS = OUT / "final_test_summary.json", OUT / "final_test_results.csv"
+TITLES = {
+    "final_test": "Final blind test: 40 locked examples (20 scams, 20 genuine), run once",
+    "extra_check": "Extra check after the final test: 20 made-up examples, every Step 1 field filled",
+}
 # Same colours as the other Step 2 charts: validated categorical slots 1-2, text in ink colours.
 TEXT_ONLY, FULL = "#2a78d6", "#eb6834"
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e6e5e1", "#fcfcfb"
@@ -37,7 +42,7 @@ def style(ax, title: str) -> None:
     ax.tick_params(colors=MUTED, labelsize=9, length=0)
 
 
-def results_chart(summary: dict) -> Path:
+def results_chart(summary: dict, name: str) -> Path:
     fig, ax = plt.subplots(figsize=(8, 3.6), facecolor=SURFACE)
     groups = [("scams_caught", "Scams caught"), ("false_alarms", "False alarms")]
     height, gap = 0.34, 0.04
@@ -56,16 +61,16 @@ def results_chart(summary: dict) -> Path:
     ax.set_xlim(0, 118)
     ax.set_xticks(range(0, 101, 20), [f"{x}%" for x in range(0, 101, 20)])
     ax.grid(axis="x", color=GRID, linewidth=0.8)
-    style(ax, "Final blind test: 40 locked examples (20 scams, 20 genuine), run once")
+    style(ax, TITLES[name])
     ax.set_xlabel("Black lines: 95% range (with 20 of each, one example is 5 points)", fontsize=8.5, color=MUTED)
     ax.legend(loc="upper left", bbox_to_anchor=(0, -0.2), ncol=2, fontsize=8.5, frameon=False, labelcolor=INK)
-    path = OUT / "final_test_results.png"
+    path = OUT / f"{name}_results.png"
     fig.savefig(path, dpi=200, facecolor=SURFACE, bbox_inches="tight")
     plt.close(fig)
     return path
 
 
-def genuine_scores_chart(rows: list[dict], warning_level: float) -> Path:
+def genuine_scores_chart(rows: list[dict], warning_level: float, name: str) -> Path:
     genuine = sorted((r for r in rows if r["label"] == "0"), key=lambda r: float(r["score_text_only"]))
     pushed = sum(1 for r in genuine if r["warning_text_only"] == "False" and r["warning_full"] == "True")
     fig, ax = plt.subplots(figsize=(8, 0.3 * len(genuine) + 1.6), facecolor=SURFACE)
@@ -83,20 +88,23 @@ def genuine_scores_chart(rows: list[dict], warning_level: float) -> Path:
     ax.set_xlim(0, 100)
     ax.set_xticks(range(0, 101, 20), [f"{x}%" for x in range(0, 101, 20)])
     ax.grid(axis="x", color=GRID, linewidth=0.8)
-    style(ax, f"Genuine posts: the Step 1 points pushed {pushed} of 20 over the warning level")
+    style(ax, f"Genuine posts: the Step 1 points pushed {pushed} of {len(genuine)} over the warning level")
     ax.set_xlabel("Scam score", fontsize=9, color=MUTED)
     ax.legend(loc="lower right", fontsize=8.5, frameon=False, labelcolor=INK)
-    path = OUT / "final_test_genuine_scores.png"
+    path = OUT / f"{name}_genuine_scores.png"
     fig.savefig(path, dpi=200, facecolor=SURFACE, bbox_inches="tight")
     plt.close(fig)
     return path
 
 
 def main() -> None:
-    summary = json.loads(SUMMARY.read_text())
-    with RESULTS.open(encoding="utf-8", newline="") as file:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--name", choices=list(TITLES), default="final_test")
+    name = parser.parse_args().name
+    summary = json.loads((OUT / f"{name}_summary.json").read_text())
+    with (OUT / f"{name}_results.csv").open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
-    for path in (results_chart(summary), genuine_scores_chart(rows, summary["warning_level"])):
+    for path in (results_chart(summary, name), genuine_scores_chart(rows, summary["warning_level"], name)):
         print(f"Saved {path}")
 
 

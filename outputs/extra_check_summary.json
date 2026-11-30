@@ -1,0 +1,33 @@
+{
+  "examples": 20,
+  "valid_percent": 100.0,
+  "text_only": {
+    "scams_caught": "7/10",
+    "scams_caught_95ci_percent": [
+      39.7,
+      89.2
+    ],
+    "false_alarms": "0/10",
+    "false_alarms_95ci_percent": [
+      -0.0,
+      27.8
+    ],
+    "cost_per_check_gbp": 6.48
+  },
+  "full": {
+    "scams_caught": "9/10",
+    "scams_caught_95ci_percent": [
+      59.6,
+      98.2
+    ],
+    "false_alarms": "0/10",
+    "false_alarms_95ci_percent": [
+      -0.0,
+      27.8
+    ],
+    "cost_per_check_gbp": 2.16
+  },
+  "seconds_typical_p50": 12.05,
+  "seconds_slow_case_p95": 12.93,
+  "warning_level": 0.5
+}
