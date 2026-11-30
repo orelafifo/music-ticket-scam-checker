@@ -1,0 +1,41 @@
+id,where_found,link,seller_source,followers,account_age_months,why
+E001,"Facebook (post, group or Marketplace)",,UNKNOWN,,,Facebook Messenger conversation; how it started isn't shown
+E002,Other,,UNKNOWN,6000,,"Snapchat (typed as Other); seen on the seller's Instagram story, not said whether the buyer knows her"
+E003,"Facebook (post, group or Marketplace)",,RANDOM_COMMENT,,,"Comment under posts on Ticketmaster, promoter and artist pages"
+E004,"Facebook (post, group or Marketplace)",,RANDOM_COMMENT,,,Comment in a public Facebook buy and sell group
+E005,"Facebook (post, group or Marketplace)",,STRANGERS_POST,,,Public selling post
+E006,Other,,STRANGERS_POST,,,Advert-style post
+E007,Instagram,,KNOWN_PERSON,600,,Story from a friend's account: the buyer thinks it's their friend
+E008,A website,https://goticketsuk.com,MARKETPLACE_OR_SITE,,,Ticket website
+E009,TikTok,,STRANGERS_POST,,,TikTok video from someone the buyer didn't know
+E010,"Facebook (post, group or Marketplace)",,STRANGERS_POST,,,Starts with a public selling post
+E011,X (Twitter),,STRANGERS_POST,,,Starts with a public selling post
+E012,"Facebook (post, group or Marketplace)",,STRANGERS_POST,,,Post from a Facebook page
+E013,Other,,UNKNOWN,,,Private conversation; how it started isn't shown
+E014,Other,,STRANGER_MESSAGED_FIRST,,,Gumtree (typed as Other); the seller replied to the buyer's ad first
+E015,Other,,UNKNOWN,,,Private conversation; how it started isn't shown
+E016,Other,,MARKETPLACE_OR_SITE,,,Listing on a resale site
+E017,Instagram,,STRANGERS_POST,,,Public selling post
+E018,Other,,UNKNOWN,,,Private conversation; how it started isn't shown
+E019,Other,,UNKNOWN,,,Private conversation; how it started isn't shown
+E020,Other,,UNKNOWN,,,Private conversation; how it started isn't shown
+E021,Other,,MARKETPLACE_OR_SITE,,,Gumtree listing (typed as Other)
+E022,Other,,MARKETPLACE_OR_SITE,,,Gumtree listing (typed as Other)
+E023,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E024,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E025,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E026,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E027,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E028,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E029,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E030,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E031,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E032,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E033,,,STRANGERS_POST,,,Public selling post; platform not recorded
+E034,Other,,STRANGERS_POST,,,Public selling post
+E035,Other,,STRANGERS_POST,,,Public selling post
+E036,Other,,STRANGERS_POST,,,Public selling post
+E037,Other,,STRANGERS_POST,,,Public selling post
+E038,Other,,STRANGERS_POST,,,Public selling post
+E039,Other,,STRANGERS_POST,,,Public selling post
+E040,Other,,STRANGERS_POST,,,Public selling post
