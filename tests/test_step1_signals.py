@@ -30,11 +30,21 @@ def test_stranger_in_group_chat_is_riskier_than_someone_you_know():
     assert KNOWN_PERSON_TIP in friend.tips
 
 
-def test_every_seller_source_is_riskier_than_someone_you_know():
-    friend = step1_signals(step1(seller_source=SellerSource.KNOWN_PERSON)).total_points
-    for source in SellerSource:
-        if source not in (SellerSource.KNOWN_PERSON, SellerSource.UNKNOWN):
-            assert step1_signals(step1(seller_source=source)).total_points > friend
+def test_points_are_measured_from_what_is_normal_for_resale():
+    """30 Nov 2026, after the final test: a public post from a stranger is normal, so it adds nothing."""
+    points = {source: step1_signals(step1(where_found="Instagram", seller_source=source)).total_points
+              for source in SellerSource}  # fmt: skip
+    assert points[SellerSource.STRANGERS_POST] == 0
+    assert points[SellerSource.MARKETPLACE_OR_SITE] == 0
+    assert points[SellerSource.KNOWN_PERSON] == 0
+    assert points[SellerSource.RANDOM_COMMENT] == 1.0
+    assert points[SellerSource.STRANGER_MESSAGED_FIRST] == 1.5
+    assert points[SellerSource.OPEN_GROUP_CHAT] == 2.0
+
+
+def test_social_media_is_not_counted_twice():
+    signals = step1_signals(step1(where_found="Instagram", seller_source=SellerSource.STRANGERS_POST))
+    assert signals.found == []
 
 
 def test_new_account_and_few_followers_count_but_na_does_not():
@@ -65,7 +75,7 @@ def test_step1_reasons_are_shown_with_ai_reasons_strongest_first():
     assert verdict.warning
     assert verdict.reasons[0].startswith("The seller is a stranger in a group chat")
     assert any(reason.startswith("The seller wants a bank transfer") for reason in verdict.reasons)
-    assert "Most ticket scams start on social media." in verdict.reasons
+    assert "Most ticket scams start on social media." not in verdict.reasons
 
 
 def test_event_mismatch_always_warns():

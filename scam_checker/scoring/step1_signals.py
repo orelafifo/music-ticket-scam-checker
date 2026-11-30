@@ -28,17 +28,18 @@ FEW_FOLLOWERS = 50
 
 FILE_TICKET = re.compile(r"\bpdf\b|screenshot of the ticket|print(ed)?[ -]?(out|at home)|email (you )?the ticket", re.I)
 
-SOCIAL_MEDIA = {"WhatsApp", "Instagram", "TikTok", "X (Twitter)", "Facebook (post, group or Marketplace)"}
 
+# Where the tickets were found and how the buyer came across the seller count once, together, measured from
+# what is normal for resale (30 Nov 2026, after the final test). A public post from a stranger is normal: almost
+# all resale is between strangers, and the learned scoring already starts close to the warning level, so it adds
+# nothing. Only situations riskier than normal add points. Social media no longer adds a separate point.
 SELLER_SOURCE_POINTS: dict[SellerSource, tuple[float, str]] = {
     SellerSource.OPEN_GROUP_CHAT: (
         HIGH,
         "The seller is a stranger in a group chat. Scammers join open group chats and advertise tickets straight away.",
     ),
-    SellerSource.STRANGER_MESSAGED_FIRST: (HIGH, "A stranger contacted you first with an offer."),
-    SellerSource.RANDOM_COMMENT: (MEDIUM_HIGH, "A stranger replied to a post offering tickets."),
-    SellerSource.STRANGERS_POST: (MEDIUM, "The tickets are offered in a post by someone you don't know."),
-    SellerSource.MARKETPLACE_OR_SITE: (LOW, "The tickets are on a marketplace or website you don't know."),
+    SellerSource.STRANGER_MESSAGED_FIRST: (MEDIUM_HIGH, "A stranger contacted you first with an offer."),
+    SellerSource.RANDOM_COMMENT: (MEDIUM, "A stranger replied to a post offering tickets."),
 }
 
 KNOWN_PERSON_TIP = "Check it's really them: friends' accounts are often hacked to sell fake tickets."
@@ -65,7 +66,6 @@ class Step1Signals:
 def step1_signals(result: Step1Result) -> Step1Signals:
     signals = Step1Signals()
     _seller_source(result, signals)
-    _where_found(result, signals)
     _seller_account(result, signals)
     _website(result, signals)
     _event(result, signals)
@@ -78,11 +78,6 @@ def _seller_source(result: Step1Result, signals: Step1Signals) -> None:
         signals.found.append(Signal(f"seller_source: {result.seller_source.name.lower()}", points, reason))
     elif result.seller_source is SellerSource.KNOWN_PERSON:
         signals.tips.append(KNOWN_PERSON_TIP)
-
-
-def _where_found(result: Step1Result, signals: Step1Signals) -> None:
-    if result.where_found in SOCIAL_MEDIA:
-        signals.found.append(Signal("found_on_social_media", LOW, "Most ticket scams start on social media."))
 
 
 def _seller_account(result: Step1Result, signals: Step1Signals) -> None:
