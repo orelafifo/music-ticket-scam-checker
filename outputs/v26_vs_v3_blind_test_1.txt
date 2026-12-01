@@ -1,0 +1,15 @@
+v2.6 vs v3 (text only) on blind test 1: the same 40 posts (20 scams)
+
+                            v2.6    v3 text only
+Scams caught         11/20 (55%)     15/20 (75%)
+False alarms           1/20 (5%)      5/20 (25%)
+Precision                    92%             75%
+F1                           69%             75%
+Total correct              30/40           30/40
+AUC                         0.80            0.91
+Cost per check            £10.67          £10.15
+
+McNemar's exact test (posts where only one version was right)
+  v3 right, v2.6 wrong: 8
+  v2.6 right, v3 wrong: 8
+  p = 1.000  (below 0.05 = a real difference in accuracy)
