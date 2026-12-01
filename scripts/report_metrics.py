@@ -7,7 +7,8 @@
      warn on everything        = every genuine post flagged = 95% x £20
    and the money v3 saves per 1,000 checks compared with doing nothing.
 2. AUC for each test: the chance that a random scam gets a higher score than a random genuine post,
-   at any warning level, not only the chosen 50%. 0.5 = guessing, 1.0 = perfect. Its 95% range comes from 2,000 bootstrap resamples (seed 2026).
+   at any warning level, not only the chosen 50%. 0.5 = guessing, 1.0 = perfect.
+   Its 95% range comes from 2,000 bootstrap resamples (seed 2026).
 
 Saves:
   outputs/report_metrics.csv              baselines, savings and AUC per test
@@ -122,10 +123,11 @@ def main() -> None:
     print(f"\nTable 2: Cost per check and money saved (5% scam rate, warning level {level:.0%})\n")
     print(f"{'Test':30} {'Cost per check':>15} {'Saved per 1,000 checks':>23}")
     print(f"{'Do nothing (never warn)':30} {'£' + format(do_nothing, '.2f'):>15} {'-':>23}")
-    print(f"{'Warn on everything':30} {'£' + format(warn_all, '.2f'):>15} {'£' + format(round(1000 * (do_nothing - warn_all)), ','):>23}")
+    warn_all_saved = "£" + format(round(1000 * (do_nothing - warn_all)), ",")
+    print(f"{'Warn on everything':30} {'£' + format(warn_all, '.2f'):>15} {warn_all_saved:>23}")
     for name, row in zip(short, table, strict=True):
-        cost = '£' + format(row['cost_per_check_gbp'], '.2f')
-        saved = '£' + format(row['saved_per_1000_checks_vs_do_nothing_gbp'], ',')
+        cost = "£" + format(row["cost_per_check_gbp"], ".2f")
+        saved = "£" + format(row["saved_per_1000_checks_vs_do_nothing_gbp"], ",")
         print(f"{name:30} {cost:>15} {saved:>23}")
 
 
