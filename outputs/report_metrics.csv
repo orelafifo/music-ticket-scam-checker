@@ -1,0 +1,5 @@
+test,auc,auc_95_range,scams_caught,false_alarms,cost_per_check_gbp,do_nothing_gbp,warn_on_everything_gbp,saved_per_1000_checks_vs_do_nothing_gbp
+"Practice, 143 (cross-validated, not blind)",0.85,0.79-0.91,84%,20%,7.36,21.6,19.0,14242
+"Blind test 1, text only",0.91,0.80-0.98,75%,25%,10.15,21.6,19.0,11450
+"Blind test 1, full pipeline",0.84,0.71-0.95,100%,65%,12.35,21.6,19.0,9250
+Blind test 2 (text only = full pipeline),0.77,0.55-0.96,70%,30%,12.18,21.6,19.0,9420

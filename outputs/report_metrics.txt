@@ -1,0 +1,19 @@
+Saved outputs/report_metrics.csv
+
+Table 1: AUC (0.5 = guessing, 1.0 = perfect)
+
+Test                             AUC   95% range
+Practice (not blind)            0.85   0.79-0.91
+Blind test 1, text only         0.91   0.80-0.98
+Blind test 1, full pipeline     0.84   0.71-0.95
+Blind test 2                    0.77   0.55-0.96
+
+Table 2: Cost per check and money saved (5% scam rate, warning level 50%)
+
+Test                            Cost per check  Saved per 1,000 checks
+Do nothing (never warn)                 £21.60                       -
+Warn on everything                      £19.00                  £2,600
+Practice (not blind)                     £7.36                 £14,242
+Blind test 1, text only                 £10.15                 £11,450
+Blind test 1, full pipeline             £12.35                  £9,250
+Blind test 2                            £12.18                  £9,420
