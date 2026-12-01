@@ -1,0 +1,10 @@
+Share of warnings that would be real scams if 5% of listings are scams
+
+Test                                                   Caught  False alarms  Real scams
+Practice, 143 (cross-validated, not blind)              62/74         14/69      17.9%
+Blind test 1, 40, text only                             15/20          5/20      13.6%
+Blind test 1, 40, full pipeline                         20/20         13/20       7.5%
+Extra check, 20 (not blind), text only                   7/10          0/10     100.0%
+Extra check, 20 (not blind), full pipeline               9/10          0/10     100.0%
+Blind test 2, 20, text only                              7/10          3/10      10.9%
+Blind test 2, 20, full pipeline                          7/10          3/10      10.9%
