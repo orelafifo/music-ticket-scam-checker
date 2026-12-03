@@ -1,6 +1,19 @@
+import io
+
+import pytest
 from PIL import Image
 
-from scam_checker.screenshot.image_prep import CropBox, crop_image, fingerprint, shrink_for_reading, trim_app_bars
+from scam_checker.screenshot.image_prep import (
+    MAX_UPLOAD_MB,
+    CropBox,
+    UnsafeUploadError,
+    check_upload,
+    crop_image,
+    fingerprint,
+    open_image,
+    shrink_for_reading,
+    trim_app_bars,
+)
 from scam_checker.screenshot.ocr import CachedTextReader
 
 
@@ -58,3 +71,44 @@ def test_same_screenshot_is_only_read_once():
     cached.read(image, "same-id")
     cached.read(image, "same-id")
     assert reader.times_called == 1
+
+
+# --- Security (risk 3): only real, reasonably sized screenshots are opened ---
+
+
+def as_bytes(image: Image.Image, image_format: str) -> bytes:
+    buffer = io.BytesIO()
+    image.save(buffer, format=image_format)
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize("image_format", ["PNG", "JPEG"])
+def test_normal_screenshot_opens(image_format):
+    image = open_image(as_bytes(Image.new("RGB", (1170, 2532), "white"), image_format))
+    assert image.size == (1170, 2532)
+
+
+def test_file_renamed_to_png_is_refused():
+    pretend_png = b"#!/bin/sh\necho this is a script renamed to screenshot.png\n"
+    with pytest.raises(UnsafeUploadError, match="isn't a PNG or JPG"):
+        open_image(pretend_png)
+
+
+def test_other_image_types_are_refused():
+    gif = as_bytes(Image.new("RGB", (100, 100)), "GIF")
+    with pytest.raises(UnsafeUploadError, match="isn't a PNG or JPG"):
+        open_image(gif)
+
+
+def test_image_bomb_is_refused_before_it_is_unpacked():
+    # A tiny file that unpacks into a gigantic picture (8,000 x 8,000 = 64 million pixels).
+    bomb = as_bytes(Image.new("1", (8_000, 8_000)), "PNG")
+    assert len(bomb) < 100_000
+    with pytest.raises(UnsafeUploadError, match="far bigger than a screenshot"):
+        open_image(bomb)
+
+
+def test_file_over_the_size_limit_is_refused():
+    too_big = b"\x89PNG" + bytes(MAX_UPLOAD_MB * 1024 * 1024)
+    with pytest.raises(UnsafeUploadError, match=f"over {MAX_UPLOAD_MB} MB"):
+        check_upload(too_big)

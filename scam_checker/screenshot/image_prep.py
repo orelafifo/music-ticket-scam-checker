@@ -19,6 +19,19 @@ MAX_LONG_SIDE_PIXELS = 1600
 TOP_BAR_SHARE = 0.12
 BOTTOM_BAR_SHARE = 0.08
 
+# Security (risk 3): only real screenshots are opened.
+# - The file's contents must be a PNG or JPG, whatever its name says.
+# - 10 MB at most (also set in .streamlit/config.toml; checked here too in case that is missing).
+# - 40 million pixels at most (an iPhone screenshot is about 3 million), so a small
+#   file that unpacks into a gigantic image (an "image bomb") can't freeze the computer.
+ALLOWED_FORMATS = {"PNG", "JPEG"}
+MAX_UPLOAD_MB = 10
+MAX_IMAGE_PIXELS = 40_000_000
+
+
+class UnsafeUploadError(ValueError):
+    """The uploaded file was refused. The message is safe to show to the user."""
+
 
 @dataclass(frozen=True)
 class CropBox:
@@ -39,10 +52,25 @@ class CropBox:
 
 
 def open_image(image_bytes: bytes) -> Image.Image:
-    """Open uploaded bytes as an upright RGB image."""
-    image = Image.open(io.BytesIO(image_bytes))
+    """Open uploaded bytes as an upright RGB image, after checking it is a safe screenshot."""
+    image = check_upload(image_bytes)
     # Phone photos can carry a "rotate me" tag instead of being stored upright.
     return ImageOps.exif_transpose(image).convert("RGB")
+
+
+def check_upload(image_bytes: bytes) -> Image.Image:
+    """Refuse anything that isn't a reasonably sized PNG or JPG. Only the header is read here."""
+    if len(image_bytes) > MAX_UPLOAD_MB * 1024 * 1024:
+        raise UnsafeUploadError(f"This file is over {MAX_UPLOAD_MB} MB. Please upload a normal screenshot.")
+    try:
+        image = Image.open(io.BytesIO(image_bytes))  # reads the header only, not the picture itself
+    except (Image.UnidentifiedImageError, Image.DecompressionBombError, OSError) as error:
+        raise UnsafeUploadError("This file isn't a PNG or JPG screenshot. Please upload a screenshot.") from error
+    if image.format not in ALLOWED_FORMATS:
+        raise UnsafeUploadError("This file isn't a PNG or JPG screenshot. Please upload a screenshot.")
+    if image.width * image.height > MAX_IMAGE_PIXELS:
+        raise UnsafeUploadError("This image is far bigger than a screenshot. Please upload a normal screenshot.")
+    return image
 
 
 def crop_image(image: Image.Image, crop_box: CropBox | None) -> Image.Image:

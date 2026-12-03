@@ -37,11 +37,19 @@ from scam_checker.local_ai import LocalAIError
 from scam_checker.privacy.ai_names import OllamaNameFinder
 from scam_checker.privacy.cleaner import CleaningReport
 from scam_checker.privacy.names import CachedNameFinder, CombinedNameFinder, NameFinder, SpacyNameFinder
+from scam_checker.prompt_injection import find_injection_attempts
 from scam_checker.scoring.ask_ai import AIAnswers, OllamaAsker
 from scam_checker.scoring.library import Library
 from scam_checker.scoring.questions import QUESTION_IDS
 from scam_checker.scoring.scorer import ScoringModel, Verdict
-from scam_checker.screenshot.image_prep import CropBox, crop_image, fingerprint, open_image
+from scam_checker.screenshot.image_prep import (
+    CropBox,
+    UnsafeUploadError,
+    check_upload,
+    crop_image,
+    fingerprint,
+    open_image,
+)
 from scam_checker.screenshot.ocr import CachedTextReader, OllamaVisionReader
 from scam_checker.step1 import Step1Result, read_and_clean_screenshot
 from scam_checker.step2 import SCORING_FILE, STEP2_MODEL, answer_questions, check_listing
@@ -181,7 +189,15 @@ def ask_for_screenshot(artist: str) -> bytes | None:
         disabled=not artist,
         help="Type the artist's name first." if not artist else None,
     )
-    return upload.getvalue() if upload else None
+    if not upload:
+        return None
+    image_bytes = upload.getvalue()
+    try:
+        check_upload(image_bytes)  # security: only real, reasonably sized PNG or JPG screenshots
+    except UnsafeUploadError as problem:
+        st.error(str(problem))
+        return None
+    return image_bytes
 
 
 def ask_for_crop(image: Image.Image) -> CropBox | None:
@@ -293,6 +309,7 @@ def show_developer_view(result: Step1Result, answers: AIAnswers | None, verdict:
     # Uncleaned text, shown only on the developer's own machine to check what the model read.
     st.caption("Developer mode: what Qwen read, before cleaning")
     st.text_area("Raw reading", "\n".join(session_text_reader().latest_lines), disabled=True, height=150)
+    show_injection_attempts(result.cleaned_text)
     st.caption("Developer mode: what Step 1 hands to Step 2")
     st.json(result.to_dict(), expanded=False)
     if answers is not None and verdict is not None:
@@ -300,6 +317,21 @@ def show_developer_view(result: Step1Result, answers: AIAnswers | None, verdict:
             f"Developer mode: scam score {verdict.scam_probability} (warning level {shared_scoring().warning_level})"
         )
         st.json({q: a for q, a in answers.answers.items() if a != "no"}, expanded=False)
+
+
+def show_injection_attempts(cleaned_text: str) -> None:
+    """Developer mode only: lines that try to give the AI orders (security risk 2)."""
+    attempts = find_injection_attempts(cleaned_text)
+    if not attempts:
+        st.caption("Developer mode: no attempt to give the AI orders found in the listing")
+        return
+    found = "\n".join(f"- {line}" for line in attempts)
+    st.warning(
+        "Developer mode: possible attempt to trick the AI found:\n\n"
+        f"{found}\n\n"
+        "It is sent to the AI only as listing text, marked as data, never as an instruction. "
+        "Compare the answers below with the same listing without these lines."
+    )
 
 
 def ai_answers_for(cleaned_text: str) -> AIAnswers:

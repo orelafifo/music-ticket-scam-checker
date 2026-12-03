@@ -1,0 +1,5 @@
+# Security (risk 3): the upload box refuses files over 10 MB before the app sees them.
+# A phone screenshot is usually well under 5 MB. The app checks the size again itself
+# (scam_checker/screenshot/image_prep.py), in case this file is missing.
+[server]
+maxUploadSize = 10

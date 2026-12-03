@@ -65,3 +65,29 @@ def test_only_the_website_address_is_sent_to_google():
     request = website_records._blocklist_request("cheap-gig-tickets.com")
     sent_urls = [entry["url"] for entry in request["threatInfo"]["threatEntries"]]
     assert sent_urls == ["http://cheap-gig-tickets.com/", "https://cheap-gig-tickets.com/"]
+
+
+def test_the_listing_link_is_never_opened(monkeypatch):
+    """Security (risk 3): with the real lookups switched on, nothing ever visits the listing's page."""
+    visited = []
+
+    class NoAnswer:
+        def raise_for_status(self):
+            raise website_records.requests.HTTPError("offline in tests")
+
+    def record(url, **kwargs):
+        visited.append(url)
+        return NoAnswer()
+
+    monkeypatch.setattr(website_records.requests, "get", record)
+    monkeypatch.setattr(website_records.requests, "post", record)
+    monkeypatch.setenv(website_records.SAFE_BROWSING_KEY_SETTING, "test-key")
+
+    check_link("https://cheap-gig-tickets.shop/eras/checkout?ref=buyer123")
+
+    assert visited, "the public-record lookups should have been tried"
+    assert not any("cheap-gig-tickets.shop/" in url or "ref=buyer123" in url for url in visited), visited
+    assert all(
+        url.startswith(("https://rdap.org/", "https://crt.sh/", "https://safebrowsing.googleapis.com/"))
+        for url in visited
+    )
