@@ -2,7 +2,7 @@
 name = "music-ticket-scam-checker"
 version = "3.0.0.dev1"
 description = "Checks screenshots of music ticket listings for scam warning signs (v3)."
-requires-python = ">=3.10"
+requires-python = ">=3.11"  # Pillow 13 needs 3.11+
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

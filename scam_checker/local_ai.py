@@ -64,6 +64,11 @@ class OllamaChat:
 
 
 def image_to_base64(image: Image.Image) -> str:
+    """A brand-new PNG drawn from the pixels only.
+
+    Security and privacy: the uploaded file itself is never sent on, so anything hidden
+    inside it (extra data, metadata such as GPS location or phone model) is left behind.
+    """
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return base64.b64encode(buffer.getvalue()).decode("ascii")

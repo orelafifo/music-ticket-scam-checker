@@ -1,7 +1,7 @@
 # App
 streamlit>=1.50          # the web app (needs selectbox "accept_new_options" and pills)
 streamlit-cropper>=0.3   # drag-a-box cropping
-pillow>=10               # opening, cropping and shrinking images
+pillow>=13               # opening, cropping and shrinking images (13+ fixes known security bugs)
 requests                 # talking to Ollama, and the website checks
 python-dotenv            # reads the optional keys from .env (Google, Ticketmaster, Skiddle)
 
