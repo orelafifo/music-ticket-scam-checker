@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import hashlib
 import sys
+import time
 from datetime import date
 
 import streamlit as st
 from dotenv import load_dotenv
 from PIL import Image
 
+from scam_checker.check_log import log_check
 from scam_checker.context import website_records
 from scam_checker.context.artists import load_artist_suggestions
 from scam_checker.context.event_check import EventReport
@@ -370,7 +372,9 @@ def show_verdict(result: Step1Result) -> tuple[AIAnswers | None, Verdict | None]
         )
         return None, None
     text_id = hashlib.sha256(result.cleaned_text.encode()).hexdigest()
-    if st.button("Check for scams", type="primary"):
+    started = time.perf_counter()
+    check_pressed = st.button("Check for scams", type="primary")
+    if check_pressed:
         st.session_state.text_to_check = text_id
     if st.session_state.get("text_to_check") != text_id:
         st.caption("Answer the questions above, then press Check for scams.")
@@ -382,6 +386,8 @@ def show_verdict(result: Step1Result) -> tuple[AIAnswers | None, Verdict | None]
         return None, None
     # Changing an answer above updates the verdict straight away: only the AI step is slow.
     check = check_listing(result, answers, scoring)
+    if check_pressed:  # one log line per press of the button (time, models, result; never the text)
+        log_check(check, time.perf_counter() - started)
     verdict = check.verdict
     headline = f"{RISK_ICONS[check.risk]} {check.risk} risk: {check.score_percent}%"
     if check.risk == "High":

@@ -17,3 +17,6 @@ screenshots/
 
 # Energy log written by codecarbon (the numbers we use are in data/step2/run_*.json)
 emissions.csv
+
+# Privacy-safe check log (scam_checker/check_log.py): stays on this computer
+logs/
