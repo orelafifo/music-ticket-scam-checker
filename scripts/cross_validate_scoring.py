@@ -378,11 +378,43 @@ def main() -> None:
     for r in curve:
         lines.append(
             f"  {r['training_examples']:>3} -> AUC {r['auc_mean']:.2f} ({r['auc_min']:.2f}-{r['auc_max']:.2f}), "
-            f"caught {100 * r['scams_caught_mean'] / scams_total:.0f}%, "
-            f"false alarms {100 * r['false_alarms_mean'] / genuine_total:.0f}%"
+            f"caught {r['scams_caught_mean']:.1f}/{scams_total} = {100 * r['scams_caught_mean'] / scams_total:.0f}%"
+            f" ({r['scams_caught_min']:.0f}-{r['scams_caught_max']:.0f}), "
+            f"false alarms {r['false_alarms_mean']:.1f}/{genuine_total} = "
+            f"{100 * r['false_alarms_mean'] / genuine_total:.0f}%"
+            f" ({r['false_alarms_min']:.0f}-{r['false_alarms_max']:.0f})"
         )
-    lines += ["", "Regularisation curve (plain 5-fold CV on all examples): C -> AUC, log loss"]
-    lines += [f"  {r['C']:>6g} -> AUC {r['auc_mean']:.3f}, log loss {r['log_loss_mean']:.3f}" for r in reg]
+    lines += ["", "Regularisation curve (plain 5-fold CV on all examples): C -> AUC (range), log loss"]
+    lines += [
+        f"  {r['C']:>6g} -> AUC {r['auc_mean']:.3f} ({r['auc_min']:.3f}-{r['auc_max']:.3f}),"
+        f" log loss {r['log_loss_mean']:.3f}"
+        for r in reg
+    ]
+    lines += ["", "Variation between the 20 repeats (highest minus lowest; shows how much a random split matters):"]
+    for name, s in (("Tuned C", tuned_s), (f"Deployed C = {DEPLOYED_C:g}", deployed_s)):
+        lines.append(
+            f"  {name}: AUC {s['auc_max'] - s['auc_min']:.2f},"
+            f" scams caught {s['scams_caught_max'] - s['scams_caught_min']:.0f},"
+            f" false alarms {s['false_alarms_max'] - s['false_alarms_min']:.0f}"
+        )
+    sensitivity = OUT / f"sensitivity_{model_key}.csv"
+    if sensitivity.exists():
+        with sensitivity.open(encoding="utf-8", newline="") as file:
+            row = next(
+                (r for r in csv.DictReader(file) if float(r["false_alarm_cost_gbp"]) == COST_FALSE_ALARM_GBP), None
+            )
+        if row:
+            lines += [
+                "",
+                f"Compared with the sensitivity table ({sensitivity}, £{COST_FALSE_ALARM_GBP:g} row):",
+                f"  Sensitivity table: {row['scams_caught']}/{scams_total} scams caught, {row['false_alarms']}/"
+                f"{genuine_total} false alarms (one split, warning level {row['warning_level']}).",
+                f"  Nested CV, deployed C: {deployed_s['scams_caught_mean']:.1f}/{scams_total} caught, "
+                f"{deployed_s['false_alarms_mean']:.1f}/{genuine_total} false alarms (average of {REPEATS} repeats).",
+                "  False alarms are a little higher here because the warning level is also chosen without seeing the",
+                "  test examples. That is the stricter, fairer test; the sensitivity table picks the level on the",
+                "  same cross-validated probabilities it then measures, which flatters it slightly.",
+            ]
     text = "\n".join(lines) + "\n"
     (OUT / f"cross_validation_{model_key}.txt").write_text(text, encoding="utf-8")
     print(text)

@@ -15,18 +15,29 @@ C picked in the 100 outer folds: {"1": 25, "3": 59, "10": 14, "100": 2}
 C picked on all 143 examples (what tuning would choose for the final model): 3 (deployed model uses C = 1; the deployed model is NOT retrained by this script).
 
 Learning curve (tuned C, nested CV): training examples -> AUC, scams caught, false alarms
-   30 -> AUC 0.82 (0.74-0.86), caught 76%, false alarms 30%
-   50 -> AUC 0.85 (0.81-0.88), caught 83%, false alarms 31%
-   70 -> AUC 0.85 (0.83-0.88), caught 82%, false alarms 28%
-   90 -> AUC 0.86 (0.81-0.88), caught 82%, false alarms 25%
-  114 -> AUC 0.86 (0.83-0.89), caught 82%, false alarms 24%
+   30 -> AUC 0.82 (0.74-0.86), caught 56.3/74 = 76% (49-66), false alarms 20.6/69 = 30% (12-31)
+   50 -> AUC 0.85 (0.81-0.88), caught 61.5/74 = 83% (50-68), false alarms 21.4/69 = 31% (15-33)
+   70 -> AUC 0.85 (0.83-0.88), caught 60.7/74 = 82% (53-68), false alarms 19.5/69 = 28% (11-28)
+   90 -> AUC 0.86 (0.81-0.88), caught 60.9/74 = 82% (56-64), false alarms 17.1/69 = 25% (13-23)
+  114 -> AUC 0.86 (0.83-0.89), caught 60.9/74 = 82% (57-64), false alarms 16.6/69 = 24% (11-22)
 
-Regularisation curve (plain 5-fold CV on all examples): C -> AUC, log loss
-    0.01 -> AUC 0.836, log loss 0.653
-    0.03 -> AUC 0.839, log loss 0.605
-     0.1 -> AUC 0.845, log loss 0.541
-     0.3 -> AUC 0.853, log loss 0.494
-       1 -> AUC 0.861, log loss 0.467
-       3 -> AUC 0.863, log loss 0.463
-      10 -> AUC 0.861, log loss 0.481
-     100 -> AUC 0.852, log loss 0.552
+Regularisation curve (plain 5-fold CV on all examples): C -> AUC (range), log loss
+    0.01 -> AUC 0.836 (0.821-0.856), log loss 0.653
+    0.03 -> AUC 0.839 (0.830-0.853), log loss 0.605
+     0.1 -> AUC 0.845 (0.835-0.856), log loss 0.541
+     0.3 -> AUC 0.853 (0.839-0.868), log loss 0.494
+       1 -> AUC 0.861 (0.840-0.883), log loss 0.467
+       3 -> AUC 0.863 (0.841-0.889), log loss 0.463
+      10 -> AUC 0.861 (0.832-0.888), log loss 0.481
+     100 -> AUC 0.852 (0.816-0.886), log loss 0.552
+
+Variation between the 20 repeats (highest minus lowest; shows how much a random split matters):
+  Tuned C: AUC 0.05, scams caught 7, false alarms 11
+  Deployed C = 1: AUC 0.04, scams caught 5, false alarms 10
+
+Compared with the sensitivity table (outputs/sensitivity_qwen_rag.csv, £20 row):
+  Sensitivity table: 62/74 scams caught, 14/69 false alarms (one split, warning level 0.5).
+  Nested CV, deployed C: 62.3/74 caught, 16.8/69 false alarms (average of 20 repeats).
+  False alarms are a little higher here because the warning level is also chosen without seeing the
+  test examples. That is the stricter, fairer test; the sensitivity table picks the level on the
+  same cross-validated probabilities it then measures, which flatters it slightly.
