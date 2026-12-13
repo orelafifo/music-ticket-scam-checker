@@ -3,3 +3,8 @@
 # (scam_checker/screenshot/image_prep.py), in case this file is missing.
 [server]
 maxUploadSize = 10
+
+# Buttons, tick boxes and the progress bar use blue, so red, orange and green only ever mean
+# High, Medium and Low risk (heuristic evaluation, consistency and standards).
+[theme]
+primaryColor = "#1F6FEB"
