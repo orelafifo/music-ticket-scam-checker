@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from datetime import date
 
-from scam_checker.context.event_check import OfficialEvent, check_event, venue_matches
+from scam_checker.context.event_check import OfficialEvent, check_event, ticketmaster_events, venue_matches
 from scam_checker.context.event_details import read_event_details
+
+from .fakes import FakeResponse
 
 TODAY = date(2026, 11, 23)
 TOUR = [
@@ -121,3 +123,29 @@ def test_festival_dates_count_for_every_day_of_the_festival():
         assert report.details_match, day
     gig = check_event("Olivia Rodrigo", "The O2", date(2027, 4, 11), TODAY, fake_source(TOUR))
     assert gig.mismatch  # a normal gig still has to match exactly
+
+
+def test_real_artist_found_when_the_user_misspells_it():
+    # The real artist is Noah Kahan, but the user typed "Noah Kahn". Ticketmaster's results are
+    # filtered by artist name, so the real event must still be accepted and another artist's left out.
+    def ticketmaster_reply(event_name, venue, day):
+        return {
+            "name": event_name,
+            "dates": {"start": {"localDate": day}, "status": {"code": "onsale"}},
+            "_embedded": {"venues": [{"name": venue}], "attractions": [{"name": event_name}]},
+        }
+
+    reply = {
+        "_embedded": {
+            "events": [
+                ticketmaster_reply("Noah Kahan", "The O2", "2027-05-14"),
+                ticketmaster_reply("Someone Else", "Co-op Live", "2027-05-20"),
+            ]
+        }
+    }
+    fetch = ticketmaster_events("test-key", get=lambda url, timeout, params: FakeResponse(200, reply))
+
+    report = check_event("Noah Kahn", "The O2", date(2027, 5, 14), TODAY, {"Ticketmaster": fetch})
+
+    assert report.found and report.details_match and not report.mismatch
+    assert report.official_venue == "The O2"
