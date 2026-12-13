@@ -8,6 +8,7 @@ answers together with the Step 1 answers, and shows the verdict with reasons.
 from __future__ import annotations
 
 import hashlib
+import logging
 import sys
 import time
 from datetime import date
@@ -33,7 +34,7 @@ from scam_checker.context.seller import (
     months_since,
 )
 from scam_checker.context.where_found import OTHER, WEBSITE, WHERE_FOUND_OPTIONS
-from scam_checker.local_ai import LocalAIError
+from scam_checker.local_ai import CHECKER_NOT_READY, LocalAIError
 from scam_checker.privacy.ai_names import OllamaNameFinder
 from scam_checker.privacy.cleaner import CleaningReport
 from scam_checker.privacy.names import CachedNameFinder, CombinedNameFinder, NameFinder, SpacyNameFinder
@@ -258,6 +259,15 @@ def show_crop_example() -> None:
     after.image(CROP_EXAMPLE_AFTER, width=130, caption="After")
 
 
+def show_ai_problem(problem: LocalAIError) -> None:
+    """A plain message for users; the technical fix goes to the terminal (and developer mode)."""
+    st.error(str(problem))
+    if problem.fix:
+        logging.warning("Checker problem: %s", problem.fix)
+        if DEVELOPER_MODE:
+            st.caption(f"Developer mode: {problem.fix}")
+
+
 def read_screenshot(image_bytes: bytes, crop_box: CropBox | None, artist: str, remove_bars: bool) -> CleaningReport:
     image = crop_image(open_image(image_bytes), crop_box)
     try:
@@ -271,7 +281,7 @@ def read_screenshot(image_bytes: bytes, crop_box: CropBox | None, artist: str, r
                 remove_bars,
             )
     except LocalAIError as problem:
-        st.error(str(problem))
+        show_ai_problem(problem)
         st.stop()
 
 
@@ -434,9 +444,12 @@ def unanswered_questions(result: Step1Result, followers_answered: bool) -> list[
 def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | None, Verdict | None]:
     scoring = shared_scoring()
     if scoring is None or scoring.question_ids != list(QUESTION_IDS):
-        st.error(
-            "The scoring isn't saved yet, or was saved for older questions. In the terminal run: "
-            "python scripts/train_scoring.py --answers data/step2/answers_qwen_rag.csv --cost-false-alarm 20"
+        show_ai_problem(
+            LocalAIError(
+                CHECKER_NOT_READY,
+                fix="The scoring isn't saved yet, or was saved for older questions. In the terminal run: "
+                "python scripts/train_scoring.py --answers data/step2/answers_qwen_rag.csv --cost-false-alarm 20",
+            )
         )
         return None, None
     text_id = hashlib.sha256(result.cleaned_text.encode()).hexdigest()
@@ -453,7 +466,7 @@ def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | N
     try:
         answers = ai_answers_for(result.cleaned_text)
     except LocalAIError as problem:
-        st.error(str(problem))
+        show_ai_problem(problem)
         return None, None
     # Changing an answer above updates the verdict straight away: only the AI step is slow.
     check = check_listing(result, answers, scoring)

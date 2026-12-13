@@ -34,8 +34,11 @@ def test_clear_message_when_the_model_is_not_downloaded():
     def post(url, json, timeout):
         return FakeResponse(404)
 
-    with pytest.raises(LocalAIError, match="ollama pull qwen3.5:4b"):
+    with pytest.raises(LocalAIError, match="isn't ready yet") as problem:
         OllamaVisionReader(OllamaChat(model="qwen3.5:4b", post=post)).read(Image.new("RGB", (20, 20)))
+    # The terminal command is kept for whoever runs the checker, but not shown to users.
+    assert "ollama pull qwen3.5:4b" in problem.value.fix
+    assert "ollama pull" not in str(problem.value)
 
 
 def test_thinking_is_off_and_temperature_is_zero():

@@ -23,8 +23,19 @@ REPLY_TIMEOUT_SECONDS = 180  # the first request also loads the model, which is 
 PostRequest = Callable[..., requests.Response]
 
 
+CHECKER_NOT_READY = "The checker isn't ready yet. Please try again later."
+
+
 class LocalAIError(RuntimeError):
-    """Raised with a plain-English message the app can show to the user."""
+    """Raised with a plain-English message the app can show to the user.
+
+    `fix` holds the technical step for whoever runs the checker (e.g. a terminal command).
+    Users never see it: the app shows it only in developer mode and in the terminal.
+    """
+
+    def __init__(self, message: str, fix: str = ""):
+        super().__init__(message)
+        self.fix = fix
 
 
 class OllamaChat:
@@ -58,7 +69,9 @@ class OllamaChat:
             request_body.pop("think")  # this model has no thinking switch
             return self._send(request_body)
         if response.status_code == 404:
-            raise LocalAIError(f"The AI model isn't downloaded yet. In the terminal, run: ollama pull {self.model}")
+            raise LocalAIError(
+                CHECKER_NOT_READY, fix=f"The AI model isn't downloaded. In the terminal, run: ollama pull {self.model}"
+            )
         response.raise_for_status()
         return response.json()["message"]["content"]
 

@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .advice import closing_line, next_steps
-from .local_ai import LocalAIError
+from .local_ai import CHECKER_NOT_READY, LocalAIError
 from .scoring.ask_ai import AIAnswers, OllamaAsker, parse_reply, prompt_for
 from .scoring.library import Library
 from .scoring.questions import QUESTIONS
@@ -40,7 +40,7 @@ def answer_questions(cleaned_text: str, asker: OllamaAsker, library: Library) ->
         try:
             result = parse_reply(asker.ask(prompt), QUESTIONS)
         except RuntimeError as error:
-            raise LocalAIError(str(error)) from error
+            raise LocalAIError(CHECKER_NOT_READY, fix=str(error)) from error
         if result.valid:
             result.answers = make_consistent(result.answers)  # so the advice and developer view agree too
             return result
