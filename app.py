@@ -8,6 +8,8 @@ This file sets up the pages and the sidebar. The checker itself is app_pages/che
 
 from __future__ import annotations
 
+import sys
+
 import streamlit as st
 
 from scam_checker.local_ai import AI_MODEL_MISSING, AI_READY, LOCAL_MODEL, ai_status
@@ -24,7 +26,9 @@ def show_sidebar() -> None:
         if status == AI_READY:
             st.success(f"🟢 Local AI ready ({LOCAL_MODEL})")
         elif status == AI_MODEL_MISSING:
-            st.warning(f"The AI model isn't downloaded yet. In the terminal, run: ollama pull {LOCAL_MODEL}")
+            st.warning("⚠️ The checker isn't ready yet. Please try again later.")
+            if "--debug" in sys.argv[1:]:  # the terminal command is for whoever runs the checker, not users
+                st.caption(f"Developer mode: the AI model isn't downloaded. Run: ollama pull {LOCAL_MODEL}")
         else:
             st.error("🔴 Ollama isn't running. Open the Ollama app, then refresh this page.")
         with st.expander("🔒 Your privacy", expanded=True):

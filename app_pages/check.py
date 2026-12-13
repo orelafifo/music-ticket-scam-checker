@@ -8,6 +8,7 @@ answers together with the Step 1 answers, and shows the verdict with reasons.
 from __future__ import annotations
 
 import hashlib
+import logging
 import sys
 import time
 from datetime import date
@@ -33,7 +34,7 @@ from scam_checker.context.seller import (
     months_since,
 )
 from scam_checker.context.where_found import OTHER, WEBSITE, WHERE_FOUND_OPTIONS
-from scam_checker.local_ai import LocalAIError
+from scam_checker.local_ai import CHECKER_NOT_READY, LocalAIError
 from scam_checker.privacy.ai_names import OllamaNameFinder
 from scam_checker.privacy.cleaner import CleaningReport
 from scam_checker.privacy.names import CachedNameFinder, CombinedNameFinder, NameFinder, SpacyNameFinder
@@ -258,6 +259,15 @@ def show_crop_example() -> None:
     after.image(CROP_EXAMPLE_AFTER, width=130, caption="After")
 
 
+def show_ai_problem(problem: LocalAIError) -> None:
+    """A plain message for users; the technical fix goes to the terminal (and developer mode)."""
+    st.error(str(problem))
+    if problem.fix:
+        logging.warning("Checker problem: %s", problem.fix)
+        if DEVELOPER_MODE:
+            st.caption(f"Developer mode: {problem.fix}")
+
+
 def read_screenshot(image_bytes: bytes, crop_box: CropBox | None, artist: str, remove_bars: bool) -> CleaningReport:
     image = crop_image(open_image(image_bytes), crop_box)
     try:
@@ -271,7 +281,7 @@ def read_screenshot(image_bytes: bytes, crop_box: CropBox | None, artist: str, r
                 remove_bars,
             )
     except LocalAIError as problem:
-        st.error(str(problem))
+        show_ai_problem(problem)
         st.stop()
 
 
@@ -337,7 +347,8 @@ def ask_number_or_not_available(column, label: str, key: str) -> int | None:
     return None if not_available or value is None else int(value)
 
 
-def ask_about_seller_account() -> SellerAccount:
+def ask_about_seller_account() -> tuple[SellerAccount, bool]:
+    """The account details, and whether the follower count was answered (a number or N/A)."""
     st.subheader(f"{STEP_COUNT}. About the seller's account")
     st.caption(
         'If not shown, tick N/A or choose "Not shown". Most apps show when an account joined, e.g. "Joined March 2024".'
@@ -345,6 +356,7 @@ def ask_about_seller_account() -> SellerAccount:
     # Side by side, narrow boxes: followers, then the month and year the account joined.
     followers_box, month_box, year_box, _ = st.columns([1.2, 1.2, 1, 0.6])
     followers = ask_number_or_not_available(followers_box, "Follower count", fresh_key("followers"))
+    followers_answered = followers is not None or st.session_state.get(f"{fresh_key('followers')}-na", False)
     month = month_box.selectbox("Joined (month)", ["Not shown", *MONTH_NAMES], key=fresh_key("joined-month"))
     year = year_box.selectbox(
         "Joined (year)", ["Not shown", *range(date.today().year, 2005, -1)], key=fresh_key("joined-year")
@@ -354,7 +366,7 @@ def ask_about_seller_account() -> SellerAccount:
         month_number = None if month == "Not shown" else MONTH_NAMES.index(month) + 1
         age_months = months_since(int(year), month_number, date.today())
     st.info("✅ All done? Go back to the top of the page and press **Check for scams**.")
-    return SellerAccount(follower_count=followers, account_age_months=age_months)
+    return SellerAccount(follower_count=followers, account_age_months=age_months), followers_answered
 
 
 def show_developer_view(result: Step1Result, answers: AIAnswers | None, verdict: Verdict | None) -> None:
@@ -415,26 +427,46 @@ MONTH_NAMES = [
 ]  # noqa: E501
 
 
-def show_verdict(result: Step1Result) -> tuple[AIAnswers | None, Verdict | None]:
+def unanswered_questions(result: Step1Result, followers_answered: bool) -> list[str]:
+    """Every question must be answered before the check runs ("Not shown" and N/A count as answers)."""
+    missing = []
+    if not result.where_found:
+        missing.append("where you found the tickets")
+    elif result.where_found == WEBSITE and result.link is None:
+        missing.append("the website link")
+    if not result.seller_source_answer:
+        missing.append("how you came across the seller")
+    if not followers_answered:
+        missing.append('the follower count (or tick "N/A")')
+    return missing
+
+
+def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | None, Verdict | None]:
     scoring = shared_scoring()
     if scoring is None or scoring.question_ids != list(QUESTION_IDS):
-        st.error(
-            "The scoring isn't saved yet, or was saved for older questions. In the terminal run: "
-            "python scripts/train_scoring.py --answers data/step2/answers_qwen_rag.csv --cost-false-alarm 20"
+        show_ai_problem(
+            LocalAIError(
+                CHECKER_NOT_READY,
+                fix="The scoring isn't saved yet, or was saved for older questions. In the terminal run: "
+                "python scripts/train_scoring.py --answers data/step2/answers_qwen_rag.csv --cost-false-alarm 20",
+            )
         )
         return None, None
     text_id = hashlib.sha256(result.cleaned_text.encode()).hexdigest()
     started = time.perf_counter()
-    check_pressed = st.button("Check for scams", type="primary", use_container_width=True)
+    check_pressed = st.button("Check for scams", type="primary", use_container_width=True, disabled=bool(missing))
+    if missing:
+        st.warning("Please answer every question first. Still to answer: " + "; ".join(missing) + ".")
+        return None, None
     if check_pressed:
         st.session_state.text_to_check = text_id
     if st.session_state.get("text_to_check") != text_id:
-        st.caption("Answer the questions on the left, then press Check for scams.")
+        st.caption("All questions answered. Press Check for scams.")
         return None, None
     try:
         answers = ai_answers_for(result.cleaned_text)
     except LocalAIError as problem:
-        st.error(str(problem))
+        show_ai_problem(problem)
         return None, None
     # Changing an answer above updates the verdict straight away: only the AI step is slow.
     check = check_listing(result, answers, scoring)
@@ -517,12 +549,13 @@ def main() -> None:
     steps, result_column = st.columns([1.1, 1], gap="large")
     with result_column:
         result_area = st.empty()
-        result_area.info("Your result will appear here once you've answered the questions.")
+        result_area.info("Your result will appear here once you've answered every question.")
     with steps:
         artist = ask_for_artist()
         where_found, link = ask_where_tickets_were_found()
         image_bytes = ask_for_screenshot(artist)
-        show_progress(progress_bar, bool(artist) + bool(where_found) + bool(image_bytes))
+        where_answered = bool(where_found) and not (where_found == WEBSITE and link is None)
+        show_progress(progress_bar, bool(artist) + where_answered + bool(image_bytes))
         if not (artist and image_bytes):
             return
         screenshot_result = screenshot_steps(artist, image_bytes)
@@ -531,9 +564,10 @@ def main() -> None:
         final_text, report = screenshot_result
         event = check_event(artist, final_text)
         seller_answer, seller_source = ask_how_seller_was_found()
-        seller_account = ask_about_seller_account()
-    # The last step always has an answer ("Not shown" counts), so it is done once the seller step is.
-    show_progress(progress_bar, SELLER_STEP - 1 + (2 if seller_answer else 0))
+        seller_account, followers_answered = ask_about_seller_account()
+    # Steps before the seller questions: artist, where found, screenshot (and the cleaned text in developer mode).
+    done_before_seller = 1 + where_answered + (SELLER_STEP - 3)
+    show_progress(progress_bar, done_before_seller + bool(seller_answer) + followers_answered)
     result = Step1Result(
         artist=artist,
         where_found=where_found,
@@ -547,7 +581,7 @@ def main() -> None:
     )
     with result_column:
         result_area.empty()
-        answers, verdict = show_verdict(result)
+        answers, verdict = show_verdict(result, unanswered_questions(result, followers_answered))
     show_developer_view(result, answers, verdict)
 
 
