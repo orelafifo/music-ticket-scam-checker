@@ -51,3 +51,11 @@ def test_every_other_name_is_replaced():
     cleaned, removed = redact_names("Sarah Jones and Mike", "Dave", FakeNameFinder("Sarah Jones", "Mike"))
     assert cleaned == "[name] and [name]"
     assert removed["name"] == 2
+
+
+def test_real_artist_name_kept_when_the_user_misspells_it():
+    # The real artist is Noah Kahan, but the user typed "Noah Kahn": the name in the screenshot must stay.
+    text = "2 Noah Kahan tickets for sale"
+    cleaned, removed = redact_names(text, "Noah Kahn", FakeNameFinder("Noah Kahan"))
+    assert cleaned == text
+    assert not removed
