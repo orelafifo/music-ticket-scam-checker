@@ -140,6 +140,16 @@ python scripts/compare_models.py                   # charts and winner in output
 
 The rules for picking the winner were written before testing: [`docs/step2_judging_rules.md`](docs/step2_judging_rules.md).
 
+To check how much the small practice set limits the scoring (no Ollama needed, about 3 minutes):
+
+```bash
+python scripts/cross_validate_scoring.py --answers data/step2/answers_qwen_rag.csv
+```
+
+It tunes the regularisation strength (C) with nested cross-validation, repeats it 20 times, and draws a learning curve.
+Results go to `outputs/cross_validation_qwen_rag.txt` and the `learning_curve_` and `regularisation_` charts. It is
+analysis only: the saved scoring in `models/` is not changed.
+
 ## Run the tests
 
 The quick tests take a few seconds:
