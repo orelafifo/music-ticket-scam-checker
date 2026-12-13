@@ -353,6 +353,7 @@ def ask_about_seller_account() -> SellerAccount:
     if year != "Not shown":
         month_number = None if month == "Not shown" else MONTH_NAMES.index(month) + 1
         age_months = months_since(int(year), month_number, date.today())
+    st.info("✅ All done? Go back to the top of the page and press **Check for scams**.")
     return SellerAccount(follower_count=followers, account_age_months=age_months)
 
 

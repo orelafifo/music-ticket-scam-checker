@@ -18,9 +18,7 @@ with ask, st.container(border=True, height=300):
 with score, st.container(border=True, height=300):
     st.markdown(
         "### 3 · Score and explain\nA scoring model combines the AI's answers with yours to give Low, Medium or "
-        "High risk, with the reasons. It learned from 160 practice examples (80 scams, 80 genuine): 73 real posts "
-        "word for word, 54 rebuilt from news stories, and 33 made-up examples written for the project, modelled "
-        "on real posts."
+        "High risk, with the reasons. It learned from 160 examples."
     )
 
 st.subheader("Built-in safety")
