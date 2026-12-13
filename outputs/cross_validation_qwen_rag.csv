@@ -1,0 +1,3 @@
+setting,auc_mean,auc_min,auc_max,scams_caught_mean,scams_caught_min,scams_caught_max,false_alarms_mean,false_alarms_min,false_alarms_max
+Tuned C (nested CV),0.86,0.835,0.889,60.85,57.0,64.0,16.6,11.0,22.0
+Deployed C = 1,0.861,0.84,0.883,62.3,59.0,64.0,16.75,12.0,22.0
