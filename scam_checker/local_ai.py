@@ -72,3 +72,21 @@ def image_to_base64(image: Image.Image) -> str:
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+def ai_status(
+    model: str = LOCAL_MODEL, base_url: str = OLLAMA_URL, get: Callable[..., requests.Response] = requests.get
+) -> str:
+    """A one-line status for the app's sidebar, checked before the user uploads anything."""
+    try:
+        response = get(f"{base_url}/api/tags", timeout=2)
+        response.raise_for_status()
+        downloaded = {item.get("name", "") for item in response.json().get("models", [])}
+    except (requests.RequestException, ValueError):
+        return AI_NOT_RUNNING
+    return AI_READY if model in downloaded else AI_MODEL_MISSING
+
+
+AI_READY = "ready"
+AI_NOT_RUNNING = "not running"
+AI_MODEL_MISSING = "model missing"
