@@ -135,8 +135,11 @@ def session_name_finder() -> NameFinder:
 
 
 def fresh_key(name: str) -> str:
-    """Widget keys change with each new check, so "Start a new check" empties every box."""
-    return f"{name}-{st.session_state.get('check_round', 0)}"
+    """Widget keys change with each new check, so "Start a new check" empties every box.
+
+    They all start with "check-", so app.py can keep the answers when the user visits another page.
+    """
+    return f"check-{name}-{st.session_state.get('check_round', 0)}"
 
 
 def show_header() -> None:
@@ -197,28 +200,42 @@ def ask_for_screenshot(artist: str) -> bytes | None:
     st.info("💡 Tip: try to capture **only** the listing or chat, not your whole screen.")
     if not artist:
         st.caption("🔒 Choose the artist in step 1 first: that unlocks the upload.")
+    upload_key = fresh_key("screenshot")
+    # The upload box empties when the user visits another page, so the screenshot is kept here
+    # (this visitor only, cleared by "Start a new check"). Its key is missing only after such a visit.
+    back_from_another_page = upload_key not in st.session_state
     upload = st.file_uploader(
         "Screenshot (PNG or JPG)",
         type=["png", "jpg", "jpeg"],
         disabled=not artist,
-        key=fresh_key("screenshot"),
+        key=upload_key,
         help="Type the artist's name first." if not artist else None,
     )
-    if not upload:
-        return None
-    image_bytes = upload.getvalue()
-    try:
-        check_upload(image_bytes)  # security: only real, reasonably sized PNG or JPG screenshots
-    except UnsafeUploadError as problem:
-        st.error(str(problem))
-        return None
-    return image_bytes
+    if upload:
+        image_bytes = upload.getvalue()
+        try:
+            check_upload(image_bytes)  # security: only real, reasonably sized PNG or JPG screenshots
+        except UnsafeUploadError as problem:
+            st.error(str(problem))
+            return None
+        st.session_state.saved_screenshot = (upload.name, image_bytes)
+        st.session_state.pop("keep_saved_screenshot", None)
+        return image_bytes
+    saved = st.session_state.get("saved_screenshot")
+    if saved and (back_from_another_page or st.session_state.get("keep_saved_screenshot")):
+        st.session_state.keep_saved_screenshot = True  # until the user uploads or removes one
+        st.caption(f"📎 Using the screenshot you uploaded earlier ({saved[0]}). Upload another to replace it.")
+        if not st.button("Remove it"):
+            return saved[1]
+    st.session_state.pop("saved_screenshot", None)  # the user removed it
+    st.session_state.pop("keep_saved_screenshot", None)
+    return None
 
 
 def ask_for_crop(image: Image.Image) -> CropBox | None:
+    show_crop_example()
     if not st.checkbox("Crop the screenshot to just the listing or messages", key=fresh_key("crop")):
         return None
-    show_crop_example()
     from streamlit_cropper import st_cropper
 
     st.caption("Drag the box over the part you want checked.")
@@ -233,13 +250,12 @@ CROP_EXAMPLE_AFTER = "examples/fake_whatsapp_chat_cropped.png"
 
 
 def show_crop_example() -> None:
-    """A small before and after, closed until the user asks for it."""
-    with st.expander("💡 See an example crop"):
-        before, arrow, after, _ = st.columns([1, 0.4, 1, 3], vertical_alignment="center")
-        before.image(CROP_EXAMPLE_BEFORE, width=70)
-        arrow.markdown("### →")
-        after.image(CROP_EXAMPLE_AFTER, width=70)
-        st.caption("Keep just the messages: leave out the contact name and phone bars.")
+    """A before and after, shown before the user decides whether to crop."""
+    st.markdown("**💡 Example crop:** keep just the messages, and leave out the contact name and phone bars.")
+    before, arrow, after, _ = st.columns([1, 0.35, 1, 1.2], vertical_alignment="center")
+    before.image(CROP_EXAMPLE_BEFORE, width=130, caption="Before")
+    arrow.markdown("## →")
+    after.image(CROP_EXAMPLE_AFTER, width=130, caption="After")
 
 
 def read_screenshot(image_bytes: bytes, crop_box: CropBox | None, artist: str, remove_bars: bool) -> CleaningReport:
@@ -328,9 +344,11 @@ def ask_about_seller_account() -> SellerAccount:
     )
     # Side by side, narrow boxes: followers, then the month and year the account joined.
     followers_box, month_box, year_box, _ = st.columns([1.2, 1.2, 1, 0.6])
-    followers = ask_number_or_not_available(followers_box, "Follower count", "followers")
-    month = month_box.selectbox("Joined (month)", ["Not shown", *MONTH_NAMES], key="joined-month")
-    year = year_box.selectbox("Joined (year)", ["Not shown", *range(date.today().year, 2005, -1)], key="joined-year")
+    followers = ask_number_or_not_available(followers_box, "Follower count", fresh_key("followers"))
+    month = month_box.selectbox("Joined (month)", ["Not shown", *MONTH_NAMES], key=fresh_key("joined-month"))
+    year = year_box.selectbox(
+        "Joined (year)", ["Not shown", *range(date.today().year, 2005, -1)], key=fresh_key("joined-year")
+    )
     age_months = None
     if year != "Not shown":
         month_number = None if month == "Not shown" else MONTH_NAMES.index(month) + 1

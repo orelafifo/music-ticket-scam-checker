@@ -36,7 +36,17 @@ def show_sidebar() -> None:
             )
 
 
+def keep_check_answers() -> None:
+    """Streamlit forgets a page's answers when the user opens another page. Copying them into
+    session state here, on every page, keeps them. The upload box can't be set this way:
+    check.py keeps the screenshot itself."""
+    for key in list(st.session_state):
+        if str(key).startswith("check-") and not str(key).startswith("check-screenshot"):
+            st.session_state[key] = st.session_state[key]
+
+
 st.set_page_config(page_title="Music Ticket Scam Checker", page_icon="🎟️", layout="wide")
+keep_check_answers()
 show_sidebar()
 pages = [
     st.Page("app_pages/home.py", title="Why it matters", icon="🏠", default=True),
