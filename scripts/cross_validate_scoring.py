@@ -259,6 +259,45 @@ def save_learning_curve_chart(rows: list[dict], scams_total: int, genuine_total:
     return path
 
 
+def save_comparison_chart(table: list[dict], scams_total: int, genuine_total: int, model_key: str) -> Path:
+    """Tuned C against the deployed C = 1: scams caught and false alarms, average with the range of the repeats."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(7, 3.8), facecolor=SURFACE)
+    width = 0.36
+    for i, row in enumerate(table):
+        for offset, key, total, colour in (
+            (-width / 2, "scams_caught", scams_total, BLUE),
+            (width / 2, "false_alarms", genuine_total, ORANGE),
+        ):
+            mean, low, high = (100 * row[f"{key}_{part}"] / total for part in ("mean", "min", "max"))
+            ax.bar(i + offset, mean, width - 0.04, color=colour, edgecolor=SURFACE, linewidth=2)
+            ax.errorbar(i + offset, mean, yerr=[[mean - low], [high - mean]], color=INK, lw=1, capsize=4)
+            ax.text(i + offset + width / 2 - 0.02, mean + 1.5, f"{row[f'{key}_mean']:.1f}/{total}", ha="right",
+                    fontsize=8.5, color=INK)  # fmt: skip
+    ax.set_xticks(
+        range(len(table)),
+        [f"{row['setting']}\nAUC {row['auc_mean']:.2f} ({row['auc_min']:.2f}-{row['auc_max']:.2f})" for row in table],
+    )
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("% of scams / % of genuine posts", fontsize=9, color=MUTED)
+    style(ax)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (BLUE, ORANGE)]
+    ax.legend(handles, ["Scams caught", "False alarms"], frameon=False, fontsize=8.5, loc="upper right", ncol=2)
+    ax.set_title(f"Tuned vs deployed regularisation: {DISPLAY_NAMES.get(model_key, model_key)}", loc="left",
+                 fontsize=11, color=INK)  # fmt: skip
+    fig.text(0.01, 0.01, f"Nested cross-validation on 143 music practice examples, {REPEATS} repeats. "
+             "Bar = average, line = lowest to highest repeat.", fontsize=8, color=MUTED)  # fmt: skip
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    path = OUT / f"cross_validation_{model_key}.png"
+    fig.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+    return path
+
+
 def save_regularisation_chart(rows: list[dict], final_c: float, model_key: str) -> Path:
     import matplotlib
 
@@ -420,6 +459,7 @@ def main() -> None:
     print(text)
     print(f"Saved {save_learning_curve_chart(curve, scams_total, genuine_total, model_key)}")
     print(f"Saved {save_regularisation_chart(reg, final_c, model_key)}")
+    print(f"Saved {save_comparison_chart(table, scams_total, genuine_total, model_key)}")
 
 
 if __name__ == "__main__":
