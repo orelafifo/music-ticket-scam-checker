@@ -51,6 +51,7 @@ from scam_checker.screenshot.image_prep import (
     check_upload,
     crop_image,
     fingerprint,
+    fit_for_display,
     open_image,
 )
 from scam_checker.screenshot.ocr import CachedTextReader, OllamaVisionReader
@@ -242,12 +243,19 @@ def ask_for_crop(image: Image.Image) -> CropBox | None:
     from streamlit_cropper import st_cropper
 
     st.caption("Drag the box over the part you want checked.")
-    full_image = (0, image.width, 0, image.height)
-    box = st_cropper(image, default_coords=full_image, return_type="box", box_color="#d6336c")
-    crop_box = CropBox(box["left"], box["top"], box["width"], box["height"])
+    # The cropper draws images up to 700 pixels wide, which runs past the half-width column, so a
+    # smaller copy is shown and the box is scaled back to the full-quality image that gets read.
+    shown, scale = fit_for_display(image, CROPPER_MAX_WIDTH, CROPPER_MAX_HEIGHT)
+    full_image = (0, shown.width, 0, shown.height)
+    box = st_cropper(
+        shown, default_coords=full_image, return_type="box", box_color="#d6336c", should_resize_image=False
+    )
+    crop_box = CropBox(box["left"], box["top"], box["width"], box["height"]).scaled_to(image.size, scale)
     return None if crop_box.covers_most_of(image.size) else crop_box
 
 
+CROPPER_MAX_WIDTH = 450  # fits the questions column on a laptop screen
+CROPPER_MAX_HEIGHT = 700
 CROP_EXAMPLE_BEFORE = "examples/fake_whatsapp_chat.png"
 CROP_EXAMPLE_AFTER = "examples/fake_whatsapp_chat_cropped.png"
 

@@ -12,6 +12,7 @@ from scam_checker.screenshot.image_prep import (
     check_upload,
     crop_image,
     fingerprint,
+    fit_for_display,
     open_image,
     shrink_for_reading,
     trim_app_bars,
@@ -138,3 +139,26 @@ def test_hidden_data_and_metadata_never_reach_the_ai():
         sent_image = Image.open(io.BytesIO(sent))
         assert not sent_image.getexif() and "Comment" not in sent_image.info
         assert sent_image.size == (400, 800)  # the picture itself is unchanged
+
+
+def test_wide_screenshot_is_shrunk_to_fit_the_cropper():
+    shown, scale = fit_for_display(Image.new("RGB", (1600, 900)), max_width=450, max_height=700)
+    assert shown.width <= 450 and shown.height <= 700
+    assert scale == pytest.approx(1600 / 450)
+
+
+def test_small_screenshot_is_shown_as_it_is():
+    image = Image.new("RGB", (300, 600))
+    shown, scale = fit_for_display(image, max_width=450, max_height=700)
+    assert shown is image and scale == 1.0
+
+
+def test_crop_on_the_shrunk_copy_applies_to_the_full_image():
+    # A box drawn on the half-size copy covers the same part of the full-size image.
+    box = CropBox(left=10, top=20, width=100, height=50).scaled_to((1000, 800), scale=2.0)
+    assert box == CropBox(left=20, top=40, width=200, height=100)
+
+
+def test_scaled_crop_never_goes_past_the_image_edge():
+    box = CropBox(left=400, top=300, width=100, height=100).scaled_to((900, 700), scale=2.0)
+    assert box.left + box.width <= 900 and box.top + box.height <= 700
