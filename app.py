@@ -46,6 +46,10 @@ def show_sidebar() -> None:
 ACCESSIBILITY_STYLE = """<style>
 [data-testid="stCaptionContainer"] { opacity: 1; color: #5F5E5D; }
 [data-testid="stCaptionContainer"] a { color: #1A64D6; }
+/* Keyboard focus on the page links was only a faint grey tint (WCAG 2.4.7 Focus visible). */
+[data-testid="stTopNavLink"]:focus-visible, [data-testid="stSidebarNavLink"]:focus-visible {
+    outline: 3px solid #1A64D6; outline-offset: 2px;
+}
 </style>"""
 
 
