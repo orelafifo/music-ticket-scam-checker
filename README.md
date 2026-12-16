@@ -223,6 +223,27 @@ See [`docs/redaction_example.md`](docs/redaction_example.md) for a real before-a
 python scripts/make_redaction_example.py
 ```
 
+## Earlier version (v2)
+
+v3 replaced an earlier version, v2, which is kept for reference at
+[orelafifo/ticket-scam-checker](https://github.com/orelafifo/ticket-scam-checker) (final version v2.6).
+v2 used rules and a supervised model with a small sentence-meaning model (MiniLM), but no large
+language model. It asked the user many questions and needed far more real scam examples than were
+available, so v3 was rebuilt around a local large language model that answers fixed yes/no questions.
+
+Both versions were run on the same 40 unseen posts (v3's blind test 1, v3 text only):
+
+| | v2.6 | v3 |
+|---|---|---|
+| Scams caught | 11/20 | 15/20 |
+| False alarms | 1/20 | 5/20 |
+| Total correct | 30/40 | 30/40 |
+| AUC | 0.80 | 0.91 |
+
+The overall accuracy is the same (McNemar's exact test, p = 1.0). To rerun the comparison:
+`python scripts/compare_v26_v3.py` (reads `data/step2/v26_blind_test_1_predictions.csv`, writes
+`outputs/v26_vs_v3_blind_test_1.txt`).
+
 ## Known limits
 
 - Some names can be missed, so cropping to just the messages gives the best result.
