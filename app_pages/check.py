@@ -12,6 +12,7 @@ import logging
 import sys
 import time
 from datetime import date
+from urllib.parse import quote
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -34,6 +35,7 @@ from scam_checker.context.seller import (
     months_since,
 )
 from scam_checker.context.where_found import OTHER, WEBSITE, WHERE_FOUND_OPTIONS
+from scam_checker.experience_log import log_rating
 from scam_checker.local_ai import CHECKER_NOT_READY, LocalAIError
 from scam_checker.privacy.ai_names import OllamaNameFinder
 from scam_checker.privacy.cleaner import CleaningReport
@@ -474,6 +476,7 @@ def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | N
         log_check(check, time.perf_counter() - started)
     with st.container(border=True):
         show_result(check)
+    ask_about_experience(text_id, check.risk)
     show_new_check_button()
     return answers, check.verdict
 
@@ -500,6 +503,89 @@ def show_result(check) -> None:
     if check.next_steps:
         st.markdown("**What to do next:**\n" + "\n".join(f"{n}. {step}" for n, step in enumerate(check.next_steps, 1)))
     st.markdown(f"**{check.closing}**")
+
+
+# --- "How was your experience?" (anonymous, never used for scoring) --------
+
+# Each face: the word saved in the log, the label people see, its colour and its mouth.
+EXPERIENCE_FACES = [
+    ("good", "Good", "#16a34a", "M30 62 Q50 80 70 62"),
+    ("okay", "Okay", "#eab308", "M32 66 L68 66"),
+    ("bad", "Bad", "#ef4444", "M30 72 Q50 54 70 72"),
+]
+THANKS = {
+    "good": "😊 Thanks, glad it helped!",
+    "okay": "😐 Thanks for letting us know.",
+    "bad": "☹️ Sorry it wasn't better. Thanks for telling us.",
+}
+
+
+def face_svg(colour: str, mouth: str) -> str:
+    """A line-drawn face (eyes and mouth) as a CSS background, so no image files are needed."""
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="{colour}" '
+        'stroke-width="7" stroke-linecap="round">'
+        f'<ellipse cx="36" cy="40" rx="4" ry="7" fill="{colour}" stroke="none"/>'
+        f'<ellipse cx="64" cy="40" rx="4" ry="7" fill="{colour}" stroke="none"/>'
+        f'<path d="{mouth}"/></svg>'
+    )
+    return f'url("data:image/svg+xml,{quote(svg)}")'
+
+
+def experience_css() -> str:
+    """Round faces with a coloured ring that glows gently, and more on hover or keyboard focus."""
+    rules = [
+        ".st-key-experience-faces { justify-content: center; gap: 2rem; }",
+        ".st-key-experience-faces p.face-label { text-align: center; font-weight: 600; margin: 0.3rem 0 0; }",
+    ]
+    for name, _, colour, mouth in EXPERIENCE_FACES:
+        selector = f".st-key-face-{name} button"
+        rules.append(
+            f"{selector} {{ width: 84px; height: 84px; border-radius: 50%; border: 5px solid {colour}; "
+            f"background: {face_svg(colour, mouth)} center / 100% no-repeat; font-size: 0; "
+            f"box-shadow: 0 0 12px 2px {colour}99; animation: glow-{name} 2.4s ease-in-out infinite; "
+            "transition: transform 0.15s; }"
+        )
+        # The word stays in the button for screen readers, but only the face is drawn.
+        rules.append(f"{selector} p {{ font-size: 0; }}")
+        rules.append(
+            f"{selector}:hover, {selector}:focus-visible {{ transform: scale(1.12); border-color: {colour}; "
+            f"box-shadow: 0 0 26px 8px {colour}cc; outline: none; }}"
+        )
+        rules.append(
+            f"@keyframes glow-{name} {{ 0%, 100% {{ box-shadow: 0 0 10px 1px {colour}80; }} "
+            f"50% {{ box-shadow: 0 0 22px 6px {colour}cc; }} }}"
+        )
+    # People who ask their computer for less motion get a steady glow instead.
+    rules.append("@media (prefers-reduced-motion: reduce) { .st-key-experience-faces button { animation: none; } }")
+    return "<style>" + "\n".join(rules) + "</style>"
+
+
+def save_experience(rated_key: str, rating: str, risk: str) -> None:
+    st.session_state[rated_key] = rating
+    log_rating(rating, risk)  # only the time, the face and the risk level shown
+
+
+def ask_about_experience(text_id: str, risk: str) -> None:
+    """One tap after each check. Anonymous: only the face is saved, never used to score listings."""
+    rated_key = f"experience-{text_id}"
+    with st.container(border=True):
+        if rated_key in st.session_state:
+            st.markdown(f"**{THANKS[st.session_state[rated_key]]}**")
+            return
+        st.markdown("<h4 style='text-align:center'>How was your experience?</h4>", unsafe_allow_html=True)
+        st.markdown(experience_css(), unsafe_allow_html=True)
+        with st.container(horizontal=True, key="experience-faces"):
+            for name, label, _, _ in EXPERIENCE_FACES:
+                with st.container(horizontal_alignment="center", width="content"):
+                    st.button(
+                        label,
+                        key=f"face-{name}",
+                        on_click=save_experience,
+                        args=(rated_key, name, risk),
+                    )
+                    st.markdown(f"<p class='face-label'>{label}</p>", unsafe_allow_html=True)
+        st.caption("Anonymous: only the face you pick is saved, on this computer.")
 
 
 def show_new_check_button() -> None:

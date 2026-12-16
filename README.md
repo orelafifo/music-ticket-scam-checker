@@ -176,6 +176,7 @@ scam_checker/
   step1.py                     Runs Step 1 from start to finish
   step2.py                     Runs Steps 2 and 3 in the app: questions with RAG, then the verdict
   local_ai.py                  Talks to the Qwen model through Ollama (used for reading and for names)
+  experience_log.py            Saves the anonymous 'How was your experience?' face (time, face, risk shown)
   screenshot/
     image_prep.py              Open, crop, trim the app bars, shrink and fingerprint the image
     ocr.py                     Read text with Qwen3.5 4B through Ollama; remember results so nothing is read twice
@@ -215,6 +216,7 @@ tests/                         Automatic tests
 - **Removal happens straight after reading,** inside one function, so the uncleaned text is never shown or saved.
 - **The app only counts what it removed** ("1 × phone number"). It never keeps the removed details.
 - **Remembered reading results belong to one visitor only.** If the app is put online, one person's screenshot is never kept where another visitor could reach it.
+- **The experience rating is anonymous.** After each check the user can tap a good, okay or bad face. Only the time, the face and the risk level shown are saved, in `logs/experience.csv` on this computer. It is a satisfaction measure only and is never used to score listings or train the model.
 - **Links are never opened.** Only the website's address is checked against public records, and only the address is sent, never the full link.
 
 See [`docs/redaction_example.md`](docs/redaction_example.md) for a real before-and-after run. To recreate it (Ollama must be open):
