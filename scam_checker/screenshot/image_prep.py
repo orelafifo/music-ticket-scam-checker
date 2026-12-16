@@ -50,6 +50,27 @@ class CropBox:
         image_width, image_height = image_size
         return self.width >= image_width * share and self.height >= image_height * share
 
+    def scaled_to(self, image_size: tuple[int, int], scale: float) -> "CropBox":
+        """The same box on an image `scale` times bigger, kept inside that image."""
+        image_width, image_height = image_size
+        left = min(max(0, round(self.left * scale)), image_width - 1)
+        top = min(max(0, round(self.top * scale)), image_height - 1)
+        width = max(1, min(image_width - left, round(self.width * scale)))
+        height = max(1, min(image_height - top, round(self.height * scale)))
+        return CropBox(left, top, width, height)
+
+
+def fit_for_display(image: Image.Image, max_width: int, max_height: int) -> tuple[Image.Image, float]:
+    """A smaller copy that fits the box, and how many times bigger the original is.
+
+    Only for showing on screen: the original, full-quality image is what gets read.
+    """
+    scale = max(image.width / max_width, image.height / max_height, 1.0)
+    if scale == 1.0:
+        return image, 1.0
+    size = (max(1, round(image.width / scale)), max(1, round(image.height / scale)))
+    return image.resize(size), scale
+
 
 def open_image(image_bytes: bytes) -> Image.Image:
     """Open uploaded bytes as an upright RGB image, after checking it is a safe screenshot."""
