@@ -264,9 +264,20 @@ def show_crop_example() -> None:
     """A before and after, shown before the user decides whether to crop."""
     st.markdown("**💡 Example crop:** keep just the messages, and leave out the contact name and phone bars.")
     before, arrow, after, _ = st.columns([1, 0.35, 1, 1.2], vertical_alignment="center")
-    before.image(CROP_EXAMPLE_BEFORE, width=130, caption="Before")
+    # Text alternatives for screen readers (WCAG 1.1.1 Non-text content).
+    before.image(
+        CROP_EXAMPLE_BEFORE,
+        width=130,
+        caption="Before",
+        alt="Before: a whole chat screenshot, with the contact name at the top and the typing bar at the bottom.",
+    )
     arrow.markdown("## →")
-    after.image(CROP_EXAMPLE_AFTER, width=130, caption="After")
+    after.image(
+        CROP_EXAMPLE_AFTER,
+        width=130,
+        caption="After",
+        alt="After: the same screenshot cropped to just the messages.",
+    )
 
 
 def show_ai_problem(problem: LocalAIError) -> None:
