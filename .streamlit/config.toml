@@ -6,5 +6,7 @@ maxUploadSize = 10
 
 # Buttons, tick boxes and the progress bar use blue, so red, orange and green only ever mean
 # High, Medium and Low risk (heuristic evaluation, consistency and standards).
+# #1A64D6 rather than a lighter blue so text meets WCAG AA contrast (4.5:1): white on a
+# button is 5.5:1 and a selected quick pick (blue on pale blue) is 4.8:1 (accessibility check).
 [theme]
-primaryColor = "#1F6FEB"
+primaryColor = "#1A64D6"
