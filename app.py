@@ -40,6 +40,15 @@ def show_sidebar() -> None:
             )
 
 
+# Accessibility check (WCAG AA needs 4.5:1 for small text). Streamlit fades captions to 60%,
+# which makes the grey text 3.9:1 and links inside them 3.0:1, and the theme has no setting
+# for either. A solid grey instead gives 6.5:1, and caption links use the theme blue (5.5:1).
+ACCESSIBILITY_STYLE = """<style>
+[data-testid="stCaptionContainer"] { opacity: 1; color: #5F5E5D; }
+[data-testid="stCaptionContainer"] a { color: #1A64D6; }
+</style>"""
+
+
 def keep_check_answers() -> None:
     """Streamlit forgets a page's answers when the user opens another page. Copying them into
     session state here, on every page, keeps them. The upload box can't be set this way:
@@ -50,6 +59,7 @@ def keep_check_answers() -> None:
 
 
 st.set_page_config(page_title="Music Ticket Scam Checker", page_icon="🎟️", layout="wide")
+st.html(ACCESSIBILITY_STYLE)
 keep_check_answers()
 show_sidebar()
 pages = [
