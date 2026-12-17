@@ -262,5 +262,10 @@ The overall accuracy is the same (McNemar's exact test, p = 1.0). To rerun the c
 
 ## Known limits
 
-- Some names can be missed, so cropping to just the messages gives the best result.
-- The reading model can occasionally misread a word or symbol.
+- On blind test 2, the frozen checker warned on 3 of 10 genuine listings.
+- The blind tests are small (40 and 20 posts), so the results have wide ranges.
+- The scoring learned from 143 examples, many rebuilt from news stories.
+- spaCy and Qwen can still miss an unusual name or a username without an @.
+- Qwen can misread small or stylised text in a screenshot.
+- It needs Ollama and a 4 GB model on the same computer.
+- UK and English only.
