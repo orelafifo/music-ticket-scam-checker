@@ -1,4 +1,4 @@
-# 🎟️ Music Ticket Scam Checker
+# 🎟️ Music Ticket Scam Checker (v3)
 
 [![Tests](https://github.com/orelafifo/music-ticket-scam-checker/actions/workflows/tests.yml/badge.svg)](https://github.com/orelafifo/music-ticket-scam-checker/actions/workflows/tests.yml)
 
