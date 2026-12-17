@@ -8,6 +8,11 @@ It is designed to sit inside a banking app, so people can check before they pay 
 > **Status:** Complete. All three steps are built, and the checker was frozen after two blind tests
 > on examples it had never seen (results in `outputs/`, e.g. `final_test_summary.json` and `report_metrics.txt`).
 
+## Demo videos
+
+- [Scam listing, checked in developer mode](https://1drv.ms/v/c/dffa0ce008b3d696/IQDBuw0rVHSpSZadyIiveK_4Af_ZYa1ePWFH6VIHQzeREFE?e=AYF2Au) (also shows the cleaned text and what Step 1 hands to Step 2)
+- [Genuine listing, checked in standard mode](https://1drv.ms/v/c/dffa0ce008b3d696/IQAL4aHMdiAEQ6H0g7EbKQ58AYm3PtkZ139ts00y9DLawOw?e=KbJgoz) (what a user sees)
+
 ---
 
 ## How the checker works
