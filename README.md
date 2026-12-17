@@ -1,16 +1,16 @@
-# 🎟️ Music Ticket Scam Checker (v3)
+# 🎟️ Music Ticket Scam Checker
 
 [![Tests](https://github.com/orelafifo/music-ticket-scam-checker/actions/workflows/tests.yml/badge.svg)](https://github.com/orelafifo/music-ticket-scam-checker/actions/workflows/tests.yml)
 
 A prototype that checks screenshots of music ticket listings and chats for signs of a scam.
 It is designed to sit inside a banking app, so people can check before they pay a stranger for tickets.
 
-> **Status:** Steps 1 to 3 are built and in the app, which now shows a verdict with reasons.
-> Next: testing the full checker on screenshots, then the final test on the locked test set.
+> **Status:** Complete. All three steps are built, and the checker was frozen after two blind tests
+> on examples it had never seen (results in `outputs/`, e.g. `final_test_summary.json` and `report_metrics.txt`).
 
 ---
 
-## How the checker will work
+## How the checker works
 
 | Step | What happens | Status |
 |---|---|---|
@@ -120,7 +120,7 @@ streamlit run app.py
 
 It opens in your browser with four pages: **Why it matters** (UK ticket fraud figures, with sources), **Check a listing** (the checker), **How it works** and **Spot the scam** (the warning signs, for users). The sidebar shows whether Ollama is ready before you upload anything. The checker's code is in `app_pages/check.py`.
 
-It opens in your browser. To try it without a real screenshot, upload `examples/fake_whatsapp_chat.png` and type **Dave** as the artist. Everything in that image is made up.
+To try it without a real screenshot, upload `examples/fake_whatsapp_chat.png` and type **Dave** as the artist. Everything in that image is made up.
 
 Users see only that their screenshot was read and cleaned. To see the cleaned text, what the model read before cleaning, and exactly what Step 1 hands to Step 2 (for building and testing only; users never see this), start it in developer mode:
 
@@ -171,11 +171,19 @@ Every push to GitHub also runs the code-style checks (ruff) and the quick tests 
 ## Folder map
 
 ```
-app.py                         The Streamlit app (only screens and buttons, no checking logic)
+app.py                         Starts the Streamlit app and links its four pages
+app_pages/
+  home.py                      Why it matters: UK ticket fraud figures, with sources
+  check.py                     Check a listing: the checker's screens and buttons (no checking logic)
+  how_it_works.py              How it works
+  spot_the_scam.py             Spot the scam: warning signs for users
 scam_checker/
   step1.py                     Runs Step 1 from start to finish
   step2.py                     Runs Steps 2 and 3 in the app: questions with RAG, then the verdict
   local_ai.py                  Talks to the Qwen model through Ollama (used for reading and for names)
+  advice.py                    Next steps shown with the verdict
+  prompt_injection.py          Flags text that tries to give the AI orders (shown in developer mode)
+  check_log.py                 Privacy-safe check log (time, models, result; never the text)
   experience_log.py            Saves the anonymous 'How was your experience?' face (time, face, risk shown)
   screenshot/
     image_prep.py              Open, crop, trim the app bars, shrink and fingerprint the image
@@ -197,8 +205,9 @@ scam_checker/
     event_details.py           Reads the venue and date from the listing
     event_check.py             Checks them on Ticketmaster and Skiddle
   scoring/                     Step 2
-    questions.py               The 20 yes/no questions, each with a source
+    questions.py               The 21 yes/no questions, each with a source
     ask_ai.py                  Asks the AI model the questions
+    library.py                 Finds the 3 most similar hand-checked listings for the prompt (RAG)
     step1_signals.py           Points for the Step 1 answers (fixed, from evidence)
     scorer.py                  Logistic regression, warning level by cost, reasons
     compare.py                 Picks the winning model using the judging rules
