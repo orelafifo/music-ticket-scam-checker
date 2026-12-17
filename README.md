@@ -262,7 +262,7 @@ The overall accuracy is the same (McNemar's exact test, p = 1.0). To rerun the c
 
 ## Known limits
 
-- **False alarms on genuine listings.** On blind test 1 (40 unseen posts) the full checker caught 20/20 scams but also warned on 13/20 genuine listings. Text only, it caught 15/20 with 5/20 false alarms. If 5% of listings were scams, only about 1 in 13 warnings from the full checker would be a real scam (`outputs/real_scam_share.txt`).
+- **False alarms on genuine listings.** On blind test 2 (20 unseen posts, the frozen checker) it caught 7/10 scams and warned on 3/10 genuine listings. If 5% of listings were scams, about 1 in 9 warnings would be a real scam (`outputs/real_scam_share.txt`). An earlier run on blind test 1 warned on 13/20 genuine listings, because the Step 1 answers gave points for normal resale situations (e.g. a stranger's public post) and counted one situation twice. That was fixed before the checker was frozen (`docs/step2_step1_weights.md`).
 - **Small test sets.** The blind tests have 40 and 20 examples, so the results have wide ranges (blind test 2 AUC 0.77, 95% range 0.55 to 0.96), and v3 is not significantly better than v2.6 on the same 40 posts (McNemar p = 1.0).
 - **Limited training data.** The scoring learned from 143 music examples. 68 of the 100 scams were rebuilt from news stories rather than quoted word for word, and 33 genuine posts were written for the project (`data/step2/README.md`).
 - **Personal details can still be missed.** spaCy and Qwen together find names, but an unusual name or a username without an @ can slip through. The app bars are only trimmed automatically when the user doesn't crop.
