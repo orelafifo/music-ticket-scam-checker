@@ -17,3 +17,4 @@ scikit-learn>=1.5
 numpy
 codecarbon               # measures energy per check when comparing the AI models
 matplotlib               # charts comparing the AI models (PNG for the report)
+openpyxl                 # reads the usability questionnaire answers from Microsoft Forms (Excel)
