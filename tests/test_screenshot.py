@@ -159,6 +159,15 @@ def test_crop_on_the_shrunk_copy_applies_to_the_full_image():
     assert box == CropBox(left=20, top=40, width=200, height=100)
 
 
+def test_crop_sides_left_near_the_edge_keep_everything_up_to_it():
+    # The crop box starts slightly inside the picture; untouched, it means the whole picture.
+    untouched = CropBox(left=6, top=14, width=311, height=672).stretched_to_edges((323, 700), 10, 18)
+    assert untouched == CropBox(left=0, top=0, width=323, height=700)
+    # Only the top was dragged down: the other three sides still reach the edges.
+    top_moved = CropBox(left=6, top=85, width=311, height=601).stretched_to_edges((323, 700), 10, 18)
+    assert top_moved == CropBox(left=0, top=85, width=323, height=615)
+
+
 def test_scaled_crop_never_goes_past_the_image_edge():
     box = CropBox(left=400, top=300, width=100, height=100).scaled_to((900, 700), scale=2.0)
     assert box.left + box.width <= 900 and box.top + box.height <= 700

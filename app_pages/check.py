@@ -35,6 +35,7 @@ from scam_checker.context.seller import (
     months_since,
 )
 from scam_checker.context.where_found import OTHER, WEBSITE, WHERE_FOUND_OPTIONS
+from scam_checker.cropper import choose_crop
 from scam_checker.experience_log import log_rating
 from scam_checker.local_ai import CHECKER_NOT_READY, LocalAIError
 from scam_checker.privacy.ai_names import OllamaNameFinder
@@ -240,17 +241,11 @@ def ask_for_crop(image: Image.Image) -> CropBox | None:
     show_crop_example()
     if not st.checkbox("Crop the screenshot to just the listing or messages", key=fresh_key("crop")):
         return None
-    from streamlit_cropper import st_cropper
-
-    st.caption("Drag the box over the part you want checked.")
-    # The cropper draws images up to 700 pixels wide, which runs past the half-width column, so a
+    st.caption("Drag the black points so the box covers only the part you want checked.")
+    # The cropper draws the image at its full size, which runs past the questions column, so a
     # smaller copy is shown and the box is scaled back to the full-quality image that gets read.
     shown, scale = fit_for_display(image, CROPPER_MAX_WIDTH, CROPPER_MAX_HEIGHT)
-    full_image = (0, shown.width, 0, shown.height)
-    box = st_cropper(
-        shown, default_coords=full_image, return_type="box", box_color="#d6336c", should_resize_image=False
-    )
-    crop_box = CropBox(box["left"], box["top"], box["width"], box["height"]).scaled_to(image.size, scale)
+    crop_box = choose_crop(shown).scaled_to(image.size, scale)
     return None if crop_box.covers_most_of(image.size) else crop_box
 
 
