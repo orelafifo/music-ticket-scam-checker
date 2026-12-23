@@ -148,7 +148,10 @@ def fresh_key(name: str) -> str:
 
 
 def show_header() -> None:
-    st.title("🔍 Check a listing")
+    title, reset = st.columns([2, 1], vertical_alignment="center")
+    title.title("🔍 Check a listing")
+    with reset:
+        show_new_check_button("top")
     st.caption("Upload a screenshot of a ticket listing or chat, answer a few questions, and get a scam check.")
 
 
@@ -489,7 +492,7 @@ def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | N
     with st.container(border=True):
         show_result(check)
     ask_about_experience(text_id, check.risk)
-    show_new_check_button()
+    show_new_check_button("after-result")
     return answers, check.verdict
 
 
@@ -600,9 +603,12 @@ def ask_about_experience(text_id: str, risk: str) -> None:
         st.caption("Anonymous: only the face you pick is saved, on this computer.")
 
 
-def show_new_check_button() -> None:
-    """Clears everything this visitor entered, including the stored screenshot text."""
-    if st.button("↺ Start a new check (clears everything)", use_container_width=True):
+def show_new_check_button(place: str) -> None:
+    """Clears everything this visitor entered, including the stored screenshot text.
+
+    Shown at the top of the page and again after a result, so it needs a key for each place.
+    """
+    if st.button("↺ Start a new check", key=f"new-check-{place}", help="Clears everything", use_container_width=True):
         new_round = st.session_state.get("check_round", 0) + 1
         st.session_state.clear()
         st.session_state.check_round = new_round  # new widget keys, so every box starts empty
