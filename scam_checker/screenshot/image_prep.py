@@ -50,6 +50,16 @@ class CropBox:
         image_width, image_height = image_size
         return self.width >= image_width * share and self.height >= image_height * share
 
+    def stretched_to_edges(self, image_size: tuple[int, int], near_x: float, near_y: float) -> "CropBox":
+        """The same box, with any side that is close to the image's edge moved out to that edge."""
+        image_width, image_height = image_size
+        left = 0 if self.left <= near_x else self.left
+        top = 0 if self.top <= near_y else self.top
+        right, bottom = self.left + self.width, self.top + self.height
+        right = image_width if right >= image_width - near_x else right
+        bottom = image_height if bottom >= image_height - near_y else bottom
+        return CropBox(left, top, right - left, bottom - top)
+
     def scaled_to(self, image_size: tuple[int, int], scale: float) -> "CropBox":
         """The same box on an image `scale` times bigger, kept inside that image."""
         image_width, image_height = image_size

@@ -11,7 +11,7 @@ def test_at_most_4_steps_most_important_first():
     signals = Step1Signals(found=[Signal("event_mismatch", 2.0, "x")])
     steps = next_steps(answers, signals, "High")
     assert len(steps) == MAX_STEPS
-    assert steps[0].startswith("Check the date and venue")
+    assert steps[0].startswith("**Check the date and venue**")
     assert steps[1] == PAY_SAFELY
 
 
@@ -21,4 +21,4 @@ def test_low_risk_only_gets_the_basic_protections():
 
 
 def test_every_risk_level_has_a_closing_line():
-    assert "Report Fraud" in CLOSING["High"] and "looks OK" in CLOSING["Low"]
+    assert "Report Fraud" in CLOSING["High"] and "doesn't mean it's safe" in CLOSING["Low"]

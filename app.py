@@ -3,7 +3,8 @@
 Run with:  streamlit run app.py
 Developer mode (what Step 1 hands to Step 2):  streamlit run app.py -- --debug
 
-This file sets up the pages and the sidebar. The checker itself is app_pages/check.py.
+This file sets up the pages, the sidebar and the disclaimer at the bottom of every page.
+The checker itself is app_pages/check.py.
 """
 
 from __future__ import annotations
@@ -50,7 +51,25 @@ ACCESSIBILITY_STYLE = """<style>
 [data-testid="stTopNavLink"]:focus-visible, [data-testid="stSidebarNavLink"]:focus-visible {
     outline: 3px solid #1A64D6; outline-offset: 2px;
 }
+/* Long labels wrap onto a second line instead of ending in "...". */
+[data-testid="stMetricLabel"] *, [data-testid="stMetricDelta"] *, [data-testid="stPageLink"] * {
+    white-space: normal !important; overflow: visible;
+}
 </style>"""
+
+
+DISCLAIMER = (
+    "**Disclaimer:** The Music Ticket Scam Checker gives guidance only. Its risk scores are estimates based on "
+    "warning signs, not proof. A score of over 99% doesn't mean a listing is definitely a scam, and a low score "
+    "doesn't mean it's safe. The decision to buy is always yours, and we aren't liable for any losses."
+)
+
+
+def show_disclaimer() -> None:
+    """The footer on every page."""
+    with st.container(key="disclaimer"):
+        st.divider()
+        st.caption(DISCLAIMER)
 
 
 def keep_check_answers() -> None:
@@ -72,4 +91,8 @@ pages = [
     st.Page("app_pages/how_it_works.py", title="How it works", icon="⚙️", url_path="how-it-works"),
     st.Page("app_pages/spot_the_scam.py", title="Spot the scam", icon="🚩", url_path="spot-the-scam"),
 ]
-st.navigation(pages, position="top").run()
+page = st.navigation(pages, position="top")
+page_area = st.container()
+show_disclaimer()  # drawn before the page runs, so it is there even while a page is still working
+with page_area:
+    page.run()

@@ -10,3 +10,5 @@ maxUploadSize = 10
 # button is 5.5:1 and a selected quick pick (blue on pale blue) is 4.8:1 (accessibility check).
 [theme]
 primaryColor = "#1A64D6"
+# Slightly larger than Streamlit's usual 16, because a usability tester found the writing small.
+baseFontSize = 18

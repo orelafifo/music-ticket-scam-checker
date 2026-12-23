@@ -46,7 +46,7 @@ In the order the user sees it in the app:
 7. **Shows the cleaned text** that will be checked.
 8. **Checks the event** in the background: reads the venue and date from the listing and looks them up on Ticketmaster and Skiddle, then shows a one-line confirmation. A mismatch is always a warning; "couldn't check" never counts against the seller.
 9. **Asks how you came across the seller**, with quick-pick buttons or your own words, and turns the answer into a category.
-10. **Asks for the seller's follower count and account age**, with an N/A option. N/A means "unknown", never "suspicious".
+10. **Asks for the seller's follower count and account age**, with a "Not shown" option. "Not shown" means "unknown", never "suspicious".
 
 ### Website check (the link is never opened)
 
@@ -123,7 +123,7 @@ The `.env` file is never uploaded to GitHub. Google's free key is for non-commer
 streamlit run app.py
 ```
 
-It opens in your browser with four pages: **Why it matters** (UK ticket fraud figures, with sources), **Check a listing** (the checker), **How it works** and **Spot the scam** (the warning signs, for users). The sidebar shows whether Ollama is ready before you upload anything. The checker's code is in `app_pages/check.py`.
+It opens in your browser with four pages, each with a disclaimer at the bottom (the score is guidance, not proof): **Why it matters** (UK ticket fraud figures, with sources), **Check a listing** (the checker), **How it works** and **Spot the scam** (the warning signs, for users). The sidebar shows whether Ollama is ready before you upload anything. The checker's code is in `app_pages/check.py`.
 
 To try it without a real screenshot, upload `examples/fake_whatsapp_chat.png` and type **Dave** as the artist. Everything in that image is made up.
 
@@ -206,6 +206,7 @@ scam_checker/
   screenshot/
     image_prep.py              Open, crop, trim the app bars, shrink and fingerprint the image
     ocr.py                     Read text with Qwen3.5 4B through Ollama; remember results so nothing is read twice
+  cropper/                     The crop box, adjusted from streamlit-cropper (MIT licence, see its README)
   privacy/
     cleaner.py                 Runs every cleaning stage and counts what was removed
     clutter.py                 Timestamps and app words

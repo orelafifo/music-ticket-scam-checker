@@ -35,6 +35,7 @@ from scam_checker.context.seller import (
     months_since,
 )
 from scam_checker.context.where_found import OTHER, WEBSITE, WHERE_FOUND_OPTIONS
+from scam_checker.cropper import choose_crop
 from scam_checker.experience_log import log_rating
 from scam_checker.local_ai import CHECKER_NOT_READY, LocalAIError
 from scam_checker.privacy.ai_names import OllamaNameFinder
@@ -66,6 +67,7 @@ DEVELOPER_MODE = "--debug" in sys.argv[1:]
 # The cleaned text is a step of its own only in developer mode, so users answer one step fewer.
 STEP_COUNT = 6 if DEVELOPER_MODE else 5
 SELLER_STEP = STEP_COUNT - 1
+PAGE_WIDTH = 760  # pixels; narrower screens use their full width
 
 
 # --- shared, heavy resources (hold models only, never user data) -------------
@@ -147,7 +149,10 @@ def fresh_key(name: str) -> str:
 
 
 def show_header() -> None:
-    st.title("🔍 Check a listing")
+    title, reset = st.columns([2, 1], vertical_alignment="center")
+    title.title("🔍 Check a listing")
+    with reset:
+        show_new_check_button("top")
     st.caption("Upload a screenshot of a ticket listing or chat, answer a few questions, and get a scam check.")
 
 
@@ -240,41 +245,48 @@ def ask_for_crop(image: Image.Image) -> CropBox | None:
     show_crop_example()
     if not st.checkbox("Crop the screenshot to just the listing or messages", key=fresh_key("crop")):
         return None
-    from streamlit_cropper import st_cropper
-
-    st.caption("Drag the box over the part you want checked.")
-    # The cropper draws images up to 700 pixels wide, which runs past the half-width column, so a
+    st.caption("Drag the black points so the box covers only the part you want checked.")
+    # The cropper draws the image at its full size, which runs past the questions column, so a
     # smaller copy is shown and the box is scaled back to the full-quality image that gets read.
     shown, scale = fit_for_display(image, CROPPER_MAX_WIDTH, CROPPER_MAX_HEIGHT)
-    full_image = (0, shown.width, 0, shown.height)
-    box = st_cropper(
-        shown, default_coords=full_image, return_type="box", box_color="#d6336c", should_resize_image=False
-    )
-    crop_box = CropBox(box["left"], box["top"], box["width"], box["height"]).scaled_to(image.size, scale)
+    crop_box = remembered_crop(shown).scaled_to(image.size, scale)
     return None if crop_box.covers_most_of(image.size) else crop_box
 
 
-CROPPER_MAX_WIDTH = 450  # fits the questions column on a laptop screen
+def remembered_crop(shown: Image.Image) -> CropBox:
+    """The crop box, put back where the user left it if they have been to another page.
+
+    Streamlit forgets the box on such a visit. Without this, the crop, and so the result, would be lost.
+    """
+    screenshot_id = fingerprint(shown.tobytes())
+    key = f"crop-box-{screenshot_id}-{st.session_state.get('check_round', 0)}"
+    if key not in st.session_state:  # first time for this screenshot, or back from another page
+        last_id, last_box = st.session_state.get("last_crop", ("", None))
+        st.session_state.crop_start = last_box if last_id == screenshot_id else None
+    box = choose_crop(shown, key, st.session_state.crop_start)
+    st.session_state.last_crop = (screenshot_id, box)
+    return box
+
+
+CROPPER_MAX_WIDTH = 450  # fits the page column
 CROPPER_MAX_HEIGHT = 700
-CROP_EXAMPLE_BEFORE = "examples/fake_whatsapp_chat.png"
-CROP_EXAMPLE_AFTER = "examples/fake_whatsapp_chat_cropped.png"
+CROP_EXAMPLE_BEFORE = "examples/instagram_chat.png"
+CROP_EXAMPLE_AFTER = "examples/instagram_chat_cropped.png"
 
 
 def show_crop_example() -> None:
     """A before and after, shown before the user decides whether to crop."""
-    st.markdown("**💡 Example crop:** keep just the messages, and leave out the contact name and phone bars.")
-    before, arrow, after, _ = st.columns([1, 0.35, 1, 1.2], vertical_alignment="center")
+    st.markdown("**💡 Example crop:** keep **just the listing or messages**, and leave out the name and phone bars.")
+    before, arrow, after = st.columns([1, 0.2, 1], vertical_alignment="center")
     # Text alternatives for screen readers (WCAG 1.1.1 Non-text content).
-    before.image(
+    before.container(border=True).image(
         CROP_EXAMPLE_BEFORE,
-        width=130,
         caption="Before",
-        alt="Before: a whole chat screenshot, with the contact name at the top and the typing bar at the bottom.",
+        alt="Before: a whole Instagram chat, with the seller's name at the top and the typing bar at the bottom.",
     )
     arrow.markdown("## →")
-    after.image(
+    after.container(border=True).image(
         CROP_EXAMPLE_AFTER,
-        width=130,
         caption="After",
         alt="After: the same screenshot cropped to just the messages.",
     )
@@ -364,15 +376,15 @@ def ask_number_or_not_available(column, label: str, key: str) -> int | None:
     # so its current value is read from session state before either is drawn.
     not_available = st.session_state.get(f"{key}-na", False)
     value = column.number_input(label, min_value=0, step=1, value=None, disabled=not_available, key=key)
-    column.checkbox("N/A (not shown)", key=f"{key}-na")
+    column.checkbox("Not shown", key=f"{key}-na")
     return None if not_available or value is None else int(value)
 
 
 def ask_about_seller_account() -> tuple[SellerAccount, bool]:
-    """The account details, and whether the follower count was answered (a number or N/A)."""
+    """The account details, and whether the follower count was answered (a number or "Not shown")."""
     st.subheader(f"{STEP_COUNT}. About the seller's account")
     st.caption(
-        'If not shown, tick N/A or choose "Not shown". Most apps show when an account joined, e.g. "Joined March 2024".'
+        'If you can\'t see it, choose "Not shown". Most apps show when an account joined, e.g. "Joined March 2024".'
     )
     # Side by side, narrow boxes: followers, then the month and year the account joined.
     followers_box, month_box, year_box, _ = st.columns([1.2, 1.2, 1, 0.6])
@@ -386,7 +398,6 @@ def ask_about_seller_account() -> tuple[SellerAccount, bool]:
     if year != "Not shown":
         month_number = None if month == "Not shown" else MONTH_NAMES.index(month) + 1
         age_months = months_since(int(year), month_number, date.today())
-    st.info("✅ All done? Go back to the top of the page and press **Check for scams**.")
     return SellerAccount(follower_count=followers, account_age_months=age_months), followers_answered
 
 
@@ -449,7 +460,7 @@ MONTH_NAMES = [
 
 
 def unanswered_questions(result: Step1Result, followers_answered: bool) -> list[str]:
-    """Every question must be answered before the check runs ("Not shown" and N/A count as answers)."""
+    """Every question must be answered before the check runs ("Not shown" counts as an answer)."""
     missing = []
     if not result.where_found:
         missing.append("where you found the tickets")
@@ -458,7 +469,7 @@ def unanswered_questions(result: Step1Result, followers_answered: bool) -> list[
     if not result.seller_source_answer:
         missing.append("how you came across the seller")
     if not followers_answered:
-        missing.append('the follower count (or tick "N/A")')
+        missing.append('the follower count (or tick "Not shown")')
     return missing
 
 
@@ -496,20 +507,26 @@ def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | N
     with st.container(border=True):
         show_result(check)
     ask_about_experience(text_id, check.risk)
-    show_new_check_button()
+    show_learn_more_links()
+    show_new_check_button("after-result")
     return answers, check.verdict
+
+
+def score_text(score_percent: int) -> str:
+    """Never "100%": the score is an estimate from warning signs, not proof."""
+    return "Over 99%" if score_percent > 99 else f"{score_percent}%"
 
 
 def show_result(check) -> None:
     verdict = check.verdict
     headline = f"{RISK_ICONS[check.risk]} {check.risk} risk"
     if check.risk == "High":
-        st.error(f"### {headline}\nThis looks like a scam. Don't pay until you've read the points below.")
+        st.error(f"### {headline}\nThis has strong signs of a scam. Don't pay until you've read the points below.")
     elif check.risk == "Medium":
         st.warning(f"### {headline}\nThere are some warning signs. Check the points below before you pay.")
     else:
         st.success(f"### {headline}\nNo strong scam signs found.")
-    st.metric("Scam risk score", f"{check.score_percent}%", help="Worked out from the warning signs found.")
+    st.metric("Scam risk score", score_text(check.score_percent), help="Worked out from the warning signs found.")
     for reason in check.forced_by:
         st.caption(f"High risk because: {reason} This always gives a warning.")
     # One sign per line, with the emoji as the bullet.
@@ -554,7 +571,7 @@ def face_svg(colour: str, mouth: str) -> str:
 def experience_css() -> str:
     """Round faces with a coloured ring that glows gently, and more on hover or keyboard focus."""
     rules = [
-        ".st-key-experience-faces { justify-content: center; gap: 2rem; }",
+        ".st-key-experience-faces { justify-content: center; gap: 1.2rem; }",
         ".st-key-experience-faces p.face-label { text-align: center; font-weight: 600; margin: 0.3rem 0 0; }",
     ]
     for name, _, colour, mouth in EXPERIENCE_FACES:
@@ -607,9 +624,19 @@ def ask_about_experience(text_id: str, risk: str) -> None:
         st.caption("Anonymous: only the face you pick is saved, on this computer.")
 
 
-def show_new_check_button() -> None:
-    """Clears everything this visitor entered, including the stored screenshot text."""
-    if st.button("↺ Start a new check (clears everything)", use_container_width=True):
+def show_learn_more_links() -> None:
+    st.page_link("app_pages/how_it_works.py", label="**Want to know how the scam checker works? Click here**", icon="⚙️")
+    st.page_link(
+        "app_pages/spot_the_scam.py", label="**Want to know the warning signs of a scam? Click here**", icon="🚩"
+    )
+
+
+def show_new_check_button(place: str) -> None:
+    """Clears everything this visitor entered, including the stored screenshot text.
+
+    Shown at the top of the page and again after a result, so it needs a key for each place.
+    """
+    if st.button("↺ Start a new check", key=f"new-check-{place}", help="Clears everything", use_container_width=True):
         new_round = st.session_state.get("check_round", 0) + 1
         st.session_state.clear()
         st.session_state.check_round = new_round  # new widget keys, so every box starts empty
@@ -651,25 +678,20 @@ def show_progress(bar, steps_done: int) -> None:
 def main() -> None:
     show_header()
     progress_bar = st.empty()
-    steps, result_column = st.columns([1.1, 1], gap="large")
-    with result_column:
-        result_area = st.empty()
-        result_area.info("Your result will appear here once you've answered every question.")
-    with steps:
-        artist = ask_for_artist()
-        where_found, link = ask_where_tickets_were_found()
-        image_bytes = ask_for_screenshot(artist)
-        where_answered = bool(where_found) and not (where_found == WEBSITE and link is None)
-        show_progress(progress_bar, bool(artist) + where_answered + bool(image_bytes))
-        if not (artist and image_bytes):
-            return
-        screenshot_result = screenshot_steps(artist, image_bytes)
-        if screenshot_result is None:
-            return
-        final_text, report = screenshot_result
-        event = check_event(artist, final_text)
-        seller_answer, seller_source = ask_how_seller_was_found()
-        seller_account, followers_answered = ask_about_seller_account()
+    artist = ask_for_artist()
+    where_found, link = ask_where_tickets_were_found()
+    image_bytes = ask_for_screenshot(artist)
+    where_answered = bool(where_found) and not (where_found == WEBSITE and link is None)
+    show_progress(progress_bar, bool(artist) + where_answered + bool(image_bytes))
+    if not (artist and image_bytes):
+        return
+    screenshot_result = screenshot_steps(artist, image_bytes)
+    if screenshot_result is None:
+        return
+    final_text, report = screenshot_result
+    event = check_event(artist, final_text)
+    seller_answer, seller_source = ask_how_seller_was_found()
+    seller_account, followers_answered = ask_about_seller_account()
     # Steps before the seller questions: artist, where found, screenshot (and the cleaned text in developer mode).
     done_before_seller = 1 + where_answered + (SELLER_STEP - 3)
     show_progress(progress_bar, done_before_seller + bool(seller_answer) + followers_answered)
@@ -684,10 +706,11 @@ def main() -> None:
         seller_account=seller_account,
         event=event,
     )
-    with result_column:
-        result_area.empty()
-        answers, verdict = show_verdict(result, unanswered_questions(result, followers_answered))
+    st.divider()
+    answers, verdict = show_verdict(result, unanswered_questions(result, followers_answered))
     show_developer_view(result, answers, verdict)
 
 
-main()
+# One centred column, so the questions, the button and the result follow each other down the page.
+with st.container(horizontal_alignment="center"), st.container(width=PAGE_WIDTH):
+    main()
