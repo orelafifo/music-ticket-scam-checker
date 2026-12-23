@@ -67,6 +67,7 @@ DEVELOPER_MODE = "--debug" in sys.argv[1:]
 # The cleaned text is a step of its own only in developer mode, so users answer one step fewer.
 STEP_COUNT = 6 if DEVELOPER_MODE else 5
 SELLER_STEP = STEP_COUNT - 1
+PAGE_WIDTH = 760  # pixels; narrower screens use their full width
 
 
 # --- shared, heavy resources (hold models only, never user data) -------------
@@ -252,7 +253,7 @@ def ask_for_crop(image: Image.Image) -> CropBox | None:
     return None if crop_box.covers_most_of(image.size) else crop_box
 
 
-CROPPER_MAX_WIDTH = 450  # fits the questions column on a laptop screen
+CROPPER_MAX_WIDTH = 450  # fits the page column
 CROPPER_MAX_HEIGHT = 700
 CROP_EXAMPLE_BEFORE = "examples/instagram_chat.png"
 CROP_EXAMPLE_AFTER = "examples/instagram_chat_cropped.png"
@@ -382,7 +383,6 @@ def ask_about_seller_account() -> tuple[SellerAccount, bool]:
     if year != "Not shown":
         month_number = None if month == "Not shown" else MONTH_NAMES.index(month) + 1
         age_months = months_since(int(year), month_number, date.today())
-    st.info("✅ All done? Go back to the top of the page and press **Check for scams**.")
     return SellerAccount(follower_count=followers, account_age_months=age_months), followers_answered
 
 
@@ -650,25 +650,20 @@ def show_progress(bar, steps_done: int) -> None:
 def main() -> None:
     show_header()
     progress_bar = st.empty()
-    steps, result_column = st.columns([1.1, 1], gap="large")
-    with result_column:
-        result_area = st.empty()
-        result_area.info("Your result will appear here once you've answered every question.")
-    with steps:
-        artist = ask_for_artist()
-        where_found, link = ask_where_tickets_were_found()
-        image_bytes = ask_for_screenshot(artist)
-        where_answered = bool(where_found) and not (where_found == WEBSITE and link is None)
-        show_progress(progress_bar, bool(artist) + where_answered + bool(image_bytes))
-        if not (artist and image_bytes):
-            return
-        screenshot_result = screenshot_steps(artist, image_bytes)
-        if screenshot_result is None:
-            return
-        final_text, report = screenshot_result
-        event = check_event(artist, final_text)
-        seller_answer, seller_source = ask_how_seller_was_found()
-        seller_account, followers_answered = ask_about_seller_account()
+    artist = ask_for_artist()
+    where_found, link = ask_where_tickets_were_found()
+    image_bytes = ask_for_screenshot(artist)
+    where_answered = bool(where_found) and not (where_found == WEBSITE and link is None)
+    show_progress(progress_bar, bool(artist) + where_answered + bool(image_bytes))
+    if not (artist and image_bytes):
+        return
+    screenshot_result = screenshot_steps(artist, image_bytes)
+    if screenshot_result is None:
+        return
+    final_text, report = screenshot_result
+    event = check_event(artist, final_text)
+    seller_answer, seller_source = ask_how_seller_was_found()
+    seller_account, followers_answered = ask_about_seller_account()
     # Steps before the seller questions: artist, where found, screenshot (and the cleaned text in developer mode).
     done_before_seller = 1 + where_answered + (SELLER_STEP - 3)
     show_progress(progress_bar, done_before_seller + bool(seller_answer) + followers_answered)
@@ -683,10 +678,11 @@ def main() -> None:
         seller_account=seller_account,
         event=event,
     )
-    with result_column:
-        result_area.empty()
-        answers, verdict = show_verdict(result, unanswered_questions(result, followers_answered))
+    st.divider()
+    answers, verdict = show_verdict(result, unanswered_questions(result, followers_answered))
     show_developer_view(result, answers, verdict)
 
 
-main()
+# One centred column, so the questions, the button and the result follow each other down the page.
+with st.container(horizontal_alignment="center"), st.container(width=PAGE_WIDTH):
+    main()
