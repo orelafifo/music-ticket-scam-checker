@@ -361,15 +361,15 @@ def ask_number_or_not_available(column, label: str, key: str) -> int | None:
     # so its current value is read from session state before either is drawn.
     not_available = st.session_state.get(f"{key}-na", False)
     value = column.number_input(label, min_value=0, step=1, value=None, disabled=not_available, key=key)
-    column.checkbox("N/A (not shown)", key=f"{key}-na")
+    column.checkbox("Not shown", key=f"{key}-na")
     return None if not_available or value is None else int(value)
 
 
 def ask_about_seller_account() -> tuple[SellerAccount, bool]:
-    """The account details, and whether the follower count was answered (a number or N/A)."""
+    """The account details, and whether the follower count was answered (a number or "Not shown")."""
     st.subheader(f"{STEP_COUNT}. About the seller's account")
     st.caption(
-        'If not shown, tick N/A or choose "Not shown". Most apps show when an account joined, e.g. "Joined March 2024".'
+        'If you can\'t see it, choose "Not shown". Most apps show when an account joined, e.g. "Joined March 2024".'
     )
     # Side by side, narrow boxes: followers, then the month and year the account joined.
     followers_box, month_box, year_box, _ = st.columns([1.2, 1.2, 1, 0.6])
@@ -445,7 +445,7 @@ MONTH_NAMES = [
 
 
 def unanswered_questions(result: Step1Result, followers_answered: bool) -> list[str]:
-    """Every question must be answered before the check runs ("Not shown" and N/A count as answers)."""
+    """Every question must be answered before the check runs ("Not shown" counts as an answer)."""
     missing = []
     if not result.where_found:
         missing.append("where you found the tickets")
@@ -454,7 +454,7 @@ def unanswered_questions(result: Step1Result, followers_answered: bool) -> list[
     if not result.seller_source_answer:
         missing.append("how you came across the seller")
     if not followers_answered:
-        missing.append('the follower count (or tick "N/A")')
+        missing.append('the follower count (or tick "Not shown")')
     return missing
 
 

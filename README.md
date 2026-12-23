@@ -46,7 +46,7 @@ In the order the user sees it in the app:
 7. **Shows the cleaned text** that will be checked.
 8. **Checks the event** in the background: reads the venue and date from the listing and looks them up on Ticketmaster and Skiddle, then shows a one-line confirmation. A mismatch is always a warning; "couldn't check" never counts against the seller.
 9. **Asks how you came across the seller**, with quick-pick buttons or your own words, and turns the answer into a category.
-10. **Asks for the seller's follower count and account age**, with an N/A option. N/A means "unknown", never "suspicious".
+10. **Asks for the seller's follower count and account age**, with a "Not shown" option. "Not shown" means "unknown", never "suspicious".
 
 ### Website check (the link is never opened)
 
