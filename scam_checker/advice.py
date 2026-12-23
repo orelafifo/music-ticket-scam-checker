@@ -12,35 +12,39 @@ from .scoring.step1_signals import Step1Signals
 
 MAX_STEPS = 4
 
-CHECK_EVENT = "Check the date and venue on the artist's or venue's official website before you go any further."
-AVOID_SITE = "Don't buy from this website. Type the official ticket seller's address yourself and buy there instead."
+CHECK_EVENT = "**Check the date and venue** on the artist's or venue's official website before you go any further."
+AVOID_SITE = (
+    "**Don't buy from this website.** Type the official ticket seller's address yourself and buy there instead."
+)
 FAKE_OFFICIAL = (
-    "Ticket companies don't ask you to pay by message or through a link. Open their official app or website "
+    "**Ticket companies don't ask you to pay by message or through a link.** Open their official app or website "
     "yourself to check."
 )
 PAY_SAFELY = (
-    "Only pay with PayPal Goods and Services or a credit card, so you can get your money back. "
-    "Never pay by bank transfer to a stranger, or into someone else's account."
+    "Only pay with **PayPal Goods and Services or a credit card**, so you can get your money back. "
+    "**Never pay by bank transfer to a stranger**, or into someone else's account."
 )
 OFFICIAL_TRANSFER = (
-    "Ask the seller to transfer the tickets on the official app (Ticketmaster, AXS or DICE) or list them on "
-    "Twickets, and wait until the tickets are in your app before you pay."
+    "Ask the seller to **transfer the tickets on the official app** (Ticketmaster, AXS or DICE) or list them on "
+    "Twickets, and **wait until the tickets are in your app before you pay**."
 )
 NOT_FILE_TICKETS = (
-    "Don't accept a PDF, screenshot or photo of a ticket: they're easy to fake and often won't get you in. "
+    "**Don't accept a PDF, screenshot or photo of a ticket**: they're easy to fake and often won't get you in. "
     "Ask for an app transfer instead."
 )
 CHECK_SELLER = (
-    "Check the seller's profile: a real account usually has an older join date, real photos, past posts and "
+    "**Check the seller's profile**: a real account usually has an older join date, real photos, past posts and "
     'friends or followers you recognise. Search their name or handle with the word "scam".'
 )
-NO_RUSH = 'Don\'t let a deadline, a sad story or "other buyers" rush you. A genuine seller will wait while you check.'
-CHECK_DETAILS = (
-    "Ask for the block, row and seat (or standing), and check they exist for this event on the official site."
+NO_RUSH = (
+    '**Don\'t let a deadline, a sad story or "other buyers" rush you.** A genuine seller will wait while you check.'
 )
-NO_EXTRA_FEES = "Don't pay any extra fee after agreeing a price. That's a common scam trick."
-CALL_THEM = "Ask for a quick video call, and check the seller can show the tickets in their official app."
-REAL_GIVEAWAYS = "Real giveaways never ask you to pay a fee or share your bank details."
+CHECK_DETAILS = (
+    "**Ask for the block, row and seat** (or standing), and check they exist for this event on the official site."
+)
+NO_EXTRA_FEES = "**Don't pay any extra fee after agreeing a price.** That's a common scam trick."
+CALL_THEM = "**Ask for a quick video call**, and check the seller can show the tickets in their official app."
+REAL_GIVEAWAYS = "**Real giveaways never ask you to pay a fee** or share your bank details."
 
 # Most important first. Each warning sign (an AI question or a Step 1 signal) leads to one piece of advice.
 PRIORITY: list[tuple[str, set[str]]] = [

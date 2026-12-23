@@ -51,13 +51,13 @@ ACCESSIBILITY_STYLE = """<style>
 [data-testid="stTopNavLink"]:focus-visible, [data-testid="stSidebarNavLink"]:focus-visible {
     outline: 3px solid #1A64D6; outline-offset: 2px;
 }
+/* Long labels wrap onto a second line instead of ending in "...". */
+[data-testid="stMetricLabel"] *, [data-testid="stMetricDelta"] *, [data-testid="stPageLink"] * {
+    white-space: normal !important; overflow: visible;
+}
 </style>"""
 
 
-def keep_check_answers() -> None:
-    """Streamlit forgets a page's answers when the user opens another page. Copying them into
-    session state here, on every page, keeps them. The upload box can't be set this way:
-    check.py keeps the screenshot itself."""
 DISCLAIMER = (
     "**Disclaimer:** The Music Ticket Scam Checker gives guidance only. Its risk scores are estimates based on "
     "warning signs, not proof. A score of over 99% doesn't mean a listing is definitely a scam, and a low score "
@@ -72,6 +72,10 @@ def show_disclaimer() -> None:
         st.caption(DISCLAIMER)
 
 
+def keep_check_answers() -> None:
+    """Streamlit forgets a page's answers when the user opens another page. Copying them into
+    session state here, on every page, keeps them. The upload box can't be set this way:
+    check.py keeps the screenshot itself."""
     for key in list(st.session_state):
         if str(key).startswith("check-") and not str(key).startswith("check-screenshot"):
             st.session_state[key] = st.session_state[key]

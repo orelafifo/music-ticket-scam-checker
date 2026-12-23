@@ -512,6 +512,11 @@ def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | N
     return answers, check.verdict
 
 
+def score_text(score_percent: int) -> str:
+    """Never "100%": the score is an estimate from warning signs, not proof."""
+    return "Over 99%" if score_percent > 99 else f"{score_percent}%"
+
+
 def show_result(check) -> None:
     verdict = check.verdict
     headline = f"{RISK_ICONS[check.risk]} {check.risk} risk"
@@ -527,11 +532,6 @@ def show_result(check) -> None:
     # One sign per line, with the emoji as the bullet.
     if verdict.reasons:
         st.markdown("**Warning signs:**  \n" + "  \n".join(f"🚩 {reason}" for reason in verdict.reasons))
-def score_text(score_percent: int) -> str:
-    """Never "100%": the score is an estimate from warning signs, not proof."""
-    return "Over 99%" if score_percent > 99 else f"{score_percent}%"
-
-
     if verdict.good_signs:
         st.markdown("**Good signs:**  \n" + "  \n".join(f"✅ {sign}" for sign in verdict.good_signs))
     for tip in verdict.tips:
@@ -571,7 +571,7 @@ def face_svg(colour: str, mouth: str) -> str:
 def experience_css() -> str:
     """Round faces with a coloured ring that glows gently, and more on hover or keyboard focus."""
     rules = [
-        ".st-key-experience-faces { justify-content: center; gap: 2rem; }",
+        ".st-key-experience-faces { justify-content: center; gap: 1.2rem; }",
         ".st-key-experience-faces p.face-label { text-align: center; font-weight: 600; margin: 0.3rem 0 0; }",
     ]
     for name, _, colour, mouth in EXPERIENCE_FACES:
