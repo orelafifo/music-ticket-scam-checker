@@ -270,25 +270,19 @@ def remembered_crop(shown: Image.Image) -> CropBox:
 
 CROPPER_MAX_WIDTH = 450  # fits the page column
 CROPPER_MAX_HEIGHT = 700
-CROP_EXAMPLE_BEFORE = "examples/instagram_chat.png"
-CROP_EXAMPLE_AFTER = "examples/instagram_chat_cropped.png"
+CROP_EXAMPLE = "examples/reddit_crop_example.png"
+CROP_EXAMPLE_WIDTH = 560  # shrinks to fit a phone
 
 
 def show_crop_example() -> None:
     """A before and after, shown above the upload box so the user's own screenshot comes straight after it."""
-    st.markdown("**💡 Example crop:** keep **just the listing or messages**, and leave out the name and phone bars.")
-    before, arrow, after = st.columns([1, 0.2, 1], vertical_alignment="center")
-    # Text alternatives for screen readers (WCAG 1.1.1 Non-text content).
-    before.container(border=True).image(
-        CROP_EXAMPLE_BEFORE,
-        caption="Before",
-        alt="Before: a whole Instagram chat, with the seller's name at the top and the typing bar at the bottom.",
-    )
-    arrow.markdown("## →")
-    after.container(border=True).image(
-        CROP_EXAMPLE_AFTER,
-        caption="After",
-        alt="After: the same screenshot cropped to just the messages.",
+    st.markdown("**Example crop:** keep **just the listing or messages**, and leave out names, phone bars and comments.")
+    # A text alternative for screen readers (WCAG 1.1.1 Non-text content).
+    st.image(
+        CROP_EXAMPLE,
+        width=CROP_EXAMPLE_WIDTH,
+        alt="Before: a whole Reddit page, with the crop box around the post. After: just the post, without the "
+        "phone bar, the seller's username or the comments.",
     )
 
 
