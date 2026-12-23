@@ -11,4 +11,6 @@ maxUploadSize = 10
 [theme]
 primaryColor = "#1A64D6"
 # Slightly larger than Streamlit's usual 16, because a usability tester found the writing small.
-baseFontSize = 18
+baseFontSize = 17
+# Headings slightly smaller than usual, so only the reading text grows (levels 1 to 6).
+headingFontSizes = ["2.4rem", "2rem", "1.5rem", "1.3rem", "1.1rem", "1rem"]
