@@ -492,6 +492,7 @@ def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | N
     with st.container(border=True):
         show_result(check)
     ask_about_experience(text_id, check.risk)
+    show_learn_more_links()
     show_new_check_button("after-result")
     return answers, check.verdict
 
@@ -601,6 +602,13 @@ def ask_about_experience(text_id: str, risk: str) -> None:
                     )
                     st.markdown(f"<p class='face-label'>{label}</p>", unsafe_allow_html=True)
         st.caption("Anonymous: only the face you pick is saved, on this computer.")
+
+
+def show_learn_more_links() -> None:
+    st.page_link("app_pages/how_it_works.py", label="**Want to know how the scam checker works? Click here**", icon="⚙️")
+    st.page_link(
+        "app_pages/spot_the_scam.py", label="**Want to know the warning signs of a scam? Click here**", icon="🚩"
+    )
 
 
 def show_new_check_button(place: str) -> None:

@@ -22,6 +22,14 @@ st.markdown(START_BUTTON_STYLE, unsafe_allow_html=True)
 if st.button("🔍  Start a check  →", type="primary", key="start"):
     st.switch_page("app_pages/check.py")
 
+works, signs = st.columns(2)
+with works, st.container(border=True):
+    st.markdown("**New here?** See the three steps behind every check.")
+    st.page_link("app_pages/how_it_works.py", label="**How it works**", icon="⚙️")
+with signs, st.container(border=True):
+    st.markdown("**Want to spot scams yourself?** Learn the warning signs.")
+    st.page_link("app_pages/spot_the_scam.py", label="**Spot the scam**", icon="🚩")
+
 st.divider()
 st.subheader("Why it matters")
 lost, reports, oasis = st.columns(3)
