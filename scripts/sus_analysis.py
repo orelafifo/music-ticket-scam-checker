@@ -103,15 +103,31 @@ def save(fig, name: str) -> None:
     print(f"Saved {path}")
 
 
-def bar_chart(labels: list[str], values: list[float], colours: list[str], axis_label: str, limit: int, name: str):
+def bar_chart(
+    title: str,
+    labels: list[str],
+    values: list[float],
+    colours: list[str],
+    axis_label: str,
+    limit: int,
+    name: str,
+    first_bar_range: tuple[float, float] | None = None,
+) -> None:
     fig, ax = plt.subplots(figsize=(8, 0.8 + 0.4 * len(labels)), facecolor=SURFACE)
     ax.barh(labels, values, height=0.55, color=colours)
+    label_from = list(values)
+    if first_bar_range:
+        low, high = first_bar_range
+        ax.errorbar(values[0], 0, xerr=[[values[0] - low], [high - values[0]]], fmt="none", ecolor=INK, elinewidth=1,
+                    capsize=3)  # fmt: skip
+        label_from[0] = high  # keep the number clear of the black line
     for row, value in enumerate(values):
-        ax.text(value + limit * 0.01, row, f"{value:g}", va="center", fontsize=9, color=INK)
+        ax.text(label_from[row] + limit * 0.01, row, f"{value:g}", va="center", fontsize=9, color=INK)
     ax.invert_yaxis()
-    ax.set_xlim(0, limit * 1.08)
+    ax.set_xlim(0, limit * 1.1)
     ax.set_xticks(range(0, limit + 1, max(1, limit // 5)))
     ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.set_title(title, loc="left", fontsize=11, color=INK, pad=10)
     ax.set_xlabel(axis_label, fontsize=9, color=MUTED)
     style(ax)
     save(fig, name)
@@ -161,15 +177,18 @@ def main() -> None:
     averages.rename("average").rename_axis("statement").to_csv(OUT / "sus_statements.csv")
 
     bar_chart(
+        "Usability score (SUS) against published benchmarks",
         [f"This checker (n = {summary['participants']})", 'Typical "Excellent" product', "Average product"],
         [summary["mean"], EXCELLENT_PRODUCT, AVERAGE_PRODUCT],
         [BLUE, GREY, GREY],
-        "SUS score (0 to 100)",
+        "SUS score (0 to 100). Black line: 95% range",
         100,
         "sus_score.png",
+        first_bar_range=(summary["95ci_low"], summary["95ci_high"]),
     )
     statements_chart(averages, summary["participants"])
     bar_chart(
+        "What participants asked to improve",
         themes["theme"].tolist(),
         themes["participants"].tolist(),
         [BLUE] * len(themes),
