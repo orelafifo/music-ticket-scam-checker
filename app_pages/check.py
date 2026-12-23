@@ -209,7 +209,6 @@ def ask_for_link() -> LinkReport | None:
 def ask_for_screenshot(artist: str) -> bytes | None:
     st.subheader("3. Upload a screenshot")
     st.info("💡 Tip: try to capture **only** the listing or chat, not your whole screen.")
-    show_crop_example()
     if not artist:
         st.caption("🔒 Choose the artist in step 1 first: that unlocks the upload.")
     upload_key = fresh_key("screenshot")
@@ -246,6 +245,7 @@ def ask_for_screenshot(artist: str) -> bytes | None:
 
 def ask_for_crop(image: Image.Image) -> CropBox | None:
     """The uploaded screenshot with the crop box on it. None if the box is left around the whole picture."""
+    show_crop_example()
     st.markdown("**Crop your screenshot (optional):** drag the black points to keep just the listing or messages.")
     st.caption("To check the whole screenshot, leave the box as it is.")
     # The cropper draws the image at its full size, which runs past the questions column, so a
@@ -277,7 +277,7 @@ CROP_EXAMPLE_WIDTH = 560  # shrinks to fit a phone
 
 
 def show_crop_example() -> None:
-    """A before and after, shown above the upload box so the user's own screenshot comes straight after it."""
+    """A before and after, shown once a screenshot is uploaded, just above the user's own."""
     st.markdown("**Example crop:** keep **just the listing or messages**, without names, phone bars or comments.")
     # A text alternative for screen readers (WCAG 1.1.1 Non-text content).
     st.image(
