@@ -28,11 +28,13 @@ from scam_checker.context.link_check import LinkReport, WebsiteLookups, check_li
 from scam_checker.context.seller import (
     ANSWER_TIP,
     EXAMPLE_ANSWERS,
+    OLDEST_JOIN_YEAR,
     QUICK_PICKS,
     KeywordSourceCategoriser,
     SellerAccount,
     SellerSource,
     months_since,
+    parse_join_year,
 )
 from scam_checker.context.where_found import OTHER, WEBSITE, WHERE_FOUND_OPTIONS
 from scam_checker.cropper import choose_crop
@@ -276,7 +278,7 @@ CROP_EXAMPLE_WIDTH = 560  # shrinks to fit a phone
 
 def show_crop_example() -> None:
     """A before and after, shown above the upload box so the user's own screenshot comes straight after it."""
-    st.markdown("**Example crop:** keep **just the listing or messages**, and leave out names, phone bars and comments.")
+    st.markdown("**Example crop:** keep **just the listing or messages**, without names, phone bars or comments.")
     # A text alternative for screen readers (WCAG 1.1.1 Non-text content).
     st.image(
         CROP_EXAMPLE,
@@ -365,6 +367,9 @@ def ask_how_seller_was_found() -> tuple[str, SellerSource]:
     return quick_pick or "", QUICK_PICKS.get(quick_pick, SellerSource.UNKNOWN)
 
 
+OLDEST_YEAR_LISTED = 2006
+
+
 def ask_number_or_not_available(column, label: str, key: str) -> int | None:
     # The tick box sits under the number box but decides whether it's usable,
     # so its current value is read from session state before either is drawn.
@@ -374,25 +379,36 @@ def ask_number_or_not_available(column, label: str, key: str) -> int | None:
     return None if not_available or value is None else int(value)
 
 
-def ask_about_seller_account() -> tuple[SellerAccount, bool]:
-    """The account details, and whether the follower count was answered (a number or "Not shown")."""
+def ask_about_seller_account() -> tuple[SellerAccount, list[str]]:
+    """The account details, and what still needs answering ("Not shown" counts as an answer)."""
     st.subheader(f"{STEP_COUNT}. About the seller's account")
     st.caption(
-        'If you can\'t see it, choose "Not shown". Most apps show when an account joined, e.g. "Joined March 2024".'
+        'If you can\'t see it, choose "Not shown". Most apps show when an account joined, e.g. "Joined March 2024". '
+        "If the year isn't in the list, type it in."
     )
     # Side by side, narrow boxes: followers, then the month and year the account joined.
     followers_box, month_box, year_box, _ = st.columns([1.2, 1.2, 1, 0.6])
     followers = ask_number_or_not_available(followers_box, "Follower count", fresh_key("followers"))
     followers_answered = followers is not None or st.session_state.get(f"{fresh_key('followers')}-na", False)
     month = month_box.selectbox("Joined (month)", ["Not shown", *MONTH_NAMES], key=fresh_key("joined-month"))
-    year = year_box.selectbox(
-        "Joined (year)", ["Not shown", *range(date.today().year, 2005, -1)], key=fresh_key("joined-year")
+    year_choice = year_box.selectbox(
+        "Joined (year)",
+        ["Not shown", *(str(year) for year in range(date.today().year, OLDEST_YEAR_LISTED - 1, -1))],
+        accept_new_options=True,  # older years can be typed
+        key=fresh_key("joined-year"),
     )
+    missing = [] if followers_answered else ['the follower count (or tick "Not shown")']
     age_months = None
-    if year != "Not shown":
-        month_number = None if month == "Not shown" else MONTH_NAMES.index(month) + 1
-        age_months = months_since(int(year), month_number, date.today())
-    return SellerAccount(follower_count=followers, account_age_months=age_months), followers_answered
+    if year_choice and year_choice != "Not shown":
+        year = parse_join_year(year_choice, date.today())
+        if year is None:
+            problem = f"a year between {OLDEST_JOIN_YEAR} and {date.today().year}"
+            st.error(f'"{year_choice}" isn\'t a year we can use. Type {problem}, or choose "Not shown".')
+            missing.append("the year the account joined")
+        else:
+            month_number = None if month == "Not shown" else MONTH_NAMES.index(month) + 1
+            age_months = months_since(year, month_number, date.today())
+    return SellerAccount(follower_count=followers, account_age_months=age_months), missing
 
 
 def show_developer_view(result: Step1Result, answers: AIAnswers | None, verdict: Verdict | None) -> None:
@@ -453,7 +469,7 @@ MONTH_NAMES = [
 ]  # noqa: E501
 
 
-def unanswered_questions(result: Step1Result, followers_answered: bool) -> list[str]:
+def unanswered_questions(result: Step1Result, missing_about_account: list[str]) -> list[str]:
     """Every question must be answered before the check runs ("Not shown" counts as an answer)."""
     missing = []
     if not result.where_found:
@@ -462,9 +478,7 @@ def unanswered_questions(result: Step1Result, followers_answered: bool) -> list[
         missing.append("the website link")
     if not result.seller_source_answer:
         missing.append("how you came across the seller")
-    if not followers_answered:
-        missing.append('the follower count (or tick "Not shown")')
-    return missing
+    return missing + missing_about_account
 
 
 def show_verdict(result: Step1Result, missing: list[str]) -> tuple[AIAnswers | None, Verdict | None]:
@@ -685,10 +699,10 @@ def main() -> None:
     final_text, report = screenshot_result
     event = check_event(artist, final_text)
     seller_answer, seller_source = ask_how_seller_was_found()
-    seller_account, followers_answered = ask_about_seller_account()
+    seller_account, missing_about_account = ask_about_seller_account()
     # Steps before the seller questions: artist, where found, screenshot (and the cleaned text in developer mode).
     done_before_seller = 1 + where_answered + (SELLER_STEP - 3)
-    show_progress(progress_bar, done_before_seller + bool(seller_answer) + followers_answered)
+    show_progress(progress_bar, done_before_seller + bool(seller_answer) + (not missing_about_account))
     result = Step1Result(
         artist=artist,
         where_found=where_found,
@@ -701,7 +715,7 @@ def main() -> None:
         event=event,
     )
     st.divider()
-    answers, verdict = show_verdict(result, unanswered_questions(result, followers_answered))
+    answers, verdict = show_verdict(result, unanswered_questions(result, missing_about_account))
     show_developer_view(result, answers, verdict)
 
 

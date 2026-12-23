@@ -78,6 +78,18 @@ class KeywordSourceCategoriser:
         return SellerSource.UNKNOWN
 
 
+OLDEST_JOIN_YEAR = 1990  # older than any site people buy tickets through
+
+
+def parse_join_year(typed: str, today: date) -> int | None:
+    """The year an account joined, or None if what was typed isn't a sensible year."""
+    typed = typed.strip()
+    if not (typed.isascii() and typed.isdigit()):
+        return None
+    year = int(typed)
+    return year if OLDEST_JOIN_YEAR <= year <= today.year else None
+
+
 def months_since(year: int, month: int | None, today: date) -> int:
     """Account age in months from the join date apps show ("Joined March 2024").
 
