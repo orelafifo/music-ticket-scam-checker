@@ -11,7 +11,7 @@ It is designed to sit inside a banking app, so people can check before they pay 
 ## Demo videos
 
 - [Scam listing, checked in developer mode](https://1drv.ms/v/c/dffa0ce008b3d696/IQA1_PU0N5yPTqHe5ioCIMFyAaqcgJ7mMW6-zTqzF98GlOQ?e=XPgT8M) (also shows the cleaned text and what Step 1 hands to Step 2)
-- [Genuine listing, checked in standard mode](https://1drv.ms/v/c/dffa0ce008b3d696/IQDUI5Hn_PhgQLrmJzVRBftQAYlK_19hKegMmLQYGkecXdA?e=smv65h) (what a user sees)
+- [Genuine listing, checked in standard mode](https://1drv.ms/v/c/dffa0ce008b3d696/IQDUI5Hn_PhgQLrmJzVRBftQAYlK_19hKegMmLQYGkecXdA?e=smv65h) (what a user sees). *Loading is sped up in this video: reading the screenshot really took about 33 seconds, and checking for scams about 17 seconds.*
 
 ---
 
