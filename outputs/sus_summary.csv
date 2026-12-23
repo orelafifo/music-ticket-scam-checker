@@ -1,0 +1,9 @@
+measure,value
+participants,5.0
+mean,96.5
+median,97.5
+lowest,90.0
+highest,100.0
+standard_deviation,3.8
+95ci_low,91.8
+95ci_high,100.0

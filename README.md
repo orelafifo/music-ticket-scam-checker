@@ -155,6 +155,19 @@ It tunes the regularisation strength (C) with nested cross-validation, repeats i
 Results go to `outputs/cross_validation_qwen_rag.txt` and the `learning_curve_` and `regularisation_` charts. It is
 analysis only: the saved scoring in `models/` is not changed.
 
+## Usability questionnaire (SUS)
+
+Five people tried the checker and answered the System Usability Scale. The mean score was 96.5 out of 100
+(the average product scores 68). Five is a small sample, so treat it as indicative.
+
+```bash
+python scripts/sus_analysis.py
+```
+
+It reads the Microsoft Forms export from `data/sus/responses.xlsx` and saves the `sus_` tables and charts in `outputs/`.
+The individual answers stay off GitHub, because testers were told only group results would be reported. The open
+comments were grouped into themes separately, in `data/sus/feedback_themes.csv`.
+
 ## Run the tests
 
 The quick tests take a few seconds:
@@ -218,6 +231,7 @@ scam_checker/
     compare.py                 Picks the winning model using the judging rules
 data/artist_suggestions.txt    Artists suggested while typing (add more any time)
 data/step2/                    200 tagged examples: practice set, locked test set, AI answers
+data/sus/                      Feedback themes from the usability questionnaire (individual answers stay local)
 examples/                      A made-up screenshot for demos and tests
 scripts/                       Example screenshot, evidence, and the Step 2 scripts
 docs/                          Removal example, Step 2 questions, Step 1 points, judging rules
