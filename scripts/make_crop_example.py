@@ -1,6 +1,7 @@
-"""Draw the made-up Instagram chat shown as the crop example (before and after) on the Check page.
+"""Draw the crop example (before and after, side by side) shown on the Check page.
 
-The name and messages are invented. Run:  python scripts/make_crop_example.py
+The Reddit post is made up: the people, usernames and group are invented.
+Run:  python scripts/make_crop_example.py
 """
 
 from __future__ import annotations
@@ -10,29 +11,19 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
-BEFORE_FILE = EXAMPLES / "instagram_chat.png"
-AFTER_FILE = EXAMPLES / "instagram_chat_cropped.png"
+LISTING_FILE = EXAMPLES / "reddit_listing.png"
+EXAMPLE_FILE = EXAMPLES / "reddit_crop_example.png"
 
-WIDTH = 1080
-TOP_BAR, BOTTOM_BAR = 230, 190  # the parts the crop leaves out
-MARGIN, PADDING, LINE_HEIGHT, GAP = 36, 34, 66, 26
-INK, MUTED, LINE = (15, 15, 15), (125, 125, 125), (219, 219, 219)
-SELLER_BUBBLE, BUYER_BUBBLE = (239, 239, 239), (55, 95, 235)
-PINK = (214, 41, 118)
-
-MESSAGES = [  # (lines, sent by the buyer?)
-    (["Hi! 2 x standing tickets for", "Olivia Dean, London, £60 each"], False),
-    (["Are they still available?"], True),
-    (["Yes but lots of people asking", "so need payment today"], False),
-    (["Can I pay with PayPal?"], True),
-    (["Bank transfer only sorry", "I'll send a PDF after"], False),
-]
+SHOWN_HEIGHT = 1535  # the screenshot down to the first comment
+CROP_TOP, CROP_BOTTOM = 276, 1206  # the post itself: no phone bar, usernames or comments
+MARGIN, LABEL_HEIGHT, ARROW_SPACE = 24, 84, 150
+INK, LINE = (15, 15, 15), (205, 205, 205)
+BOX_COLOUR, POINT_SIZE = (214, 51, 108), 30  # looks like the crop box in the app
 
 
-def font(size: int, bold: bool = False) -> ImageFont.ImageFont:
+def font(size: int) -> ImageFont.ImageFont:
     """The first of these fonts this computer has (Mac, Linux, Windows)."""
-    names = ["Arial Bold.ttf", "LiberationSans-Bold.ttf", "arialbd.ttf"] if bold else []
-    for name in [*names, "Arial.ttf", "LiberationSans-Regular.ttf", "arial.ttf", "DejaVuSans.ttf"]:
+    for name in ("Arial Bold.ttf", "LiberationSans-Bold.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"):
         try:
             return ImageFont.truetype(name, size)
         except OSError:
@@ -40,48 +31,37 @@ def font(size: int, bold: bool = False) -> ImageFont.ImageFont:
     return ImageFont.load_default(size)
 
 
-def draw_top_bar(draw: ImageDraw.ImageDraw) -> None:
-    draw.text((MARGIN, 26), "14:32", fill=INK, font=font(38, bold=True))
-    draw.line([(76, 130), (46, 158), (76, 186)], fill=INK, width=7, joint="curve")  # the back arrow
-    draw.ellipse([110, 104, 218, 212], fill=PINK)
-    draw.text((164, 158), "J", fill="white", font=font(54, bold=True), anchor="mm")
-    draw.text((246, 108), "Jess Smith", fill=INK, font=font(46, bold=True))
-    draw.text((246, 164), "jess.tickets.uk", fill=MUTED, font=font(36))
-    draw.line([(0, TOP_BAR - 2), (WIDTH, TOP_BAR - 2)], fill=LINE, width=3)
+def draw_crop_box(draw: ImageDraw.ImageDraw, left: int, top: int, right: int, bottom: int) -> None:
+    draw.rectangle([left, top, right, bottom], outline=BOX_COLOUR, width=6)
+    middle_x, middle_y, half = (left + right) // 2, (top + bottom) // 2, POINT_SIZE // 2
+    for x in (left, middle_x, right):
+        for y in (top, middle_y, bottom):
+            if (x, y) != (middle_x, middle_y):
+                draw.rectangle([x - half, y - half, x + half, y + half], fill="black", outline="white", width=4)
 
 
-def draw_messages(draw: ImageDraw.ImageDraw) -> int:
-    """Draw the bubbles and return where they end."""
-    top = TOP_BAR + 44
-    text_font = font(50)
-    for lines, from_buyer in MESSAGES:
-        width = max(draw.textlength(line, font=text_font) for line in lines) + 2 * PADDING
-        height = len(lines) * LINE_HEIGHT + 2 * PADDING - 10
-        left = WIDTH - MARGIN - width if from_buyer else MARGIN
-        draw.rounded_rectangle(
-            [left, top, left + width, top + height], 48, fill=BUYER_BUBBLE if from_buyer else SELLER_BUBBLE
-        )
-        for number, line in enumerate(lines):
-            colour = "white" if from_buyer else INK
-            draw.text((left + PADDING, top + PADDING - 6 + number * LINE_HEIGHT), line, fill=colour, font=text_font)
-        top += height + GAP
-    return round(top + 20)
-
-
-def draw_bottom_bar(draw: ImageDraw.ImageDraw, top: int) -> None:
-    draw.rounded_rectangle([MARGIN, top + 30, WIDTH - MARGIN, top + 142], 56, outline=LINE, width=4)
-    draw.text((MARGIN + 46, top + 86), "Message...", fill=MUTED, font=font(44), anchor="lm")
+def draw_arrow(draw: ImageDraw.ImageDraw, left: int, right: int, y: int) -> None:
+    draw.line([(left, y), (right - 20, y)], fill=INK, width=10)
+    draw.polygon([(right, y), (right - 34, y - 26), (right - 34, y + 26)], fill=INK)
 
 
 def main() -> None:
-    canvas = Image.new("RGB", (WIDTH, 3000), "white")
+    listing = Image.open(LISTING_FILE).convert("RGB")
+    before = listing.crop((0, 0, listing.width, SHOWN_HEIGHT))
+    after = listing.crop((0, CROP_TOP, listing.width, CROP_BOTTOM))
+    after_left = MARGIN + before.width + ARROW_SPACE
+    canvas = Image.new("RGB", (after_left + after.width + MARGIN, LABEL_HEIGHT + before.height + MARGIN), "white")
     draw = ImageDraw.Draw(canvas)
-    draw_top_bar(draw)
-    messages_end = draw_messages(draw)
-    draw_bottom_bar(draw, messages_end)
-    canvas.crop((0, 0, WIDTH, messages_end + BOTTOM_BAR)).save(BEFORE_FILE)
-    canvas.crop((0, TOP_BAR, WIDTH, messages_end)).save(AFTER_FILE)
-    print(f"Saved {BEFORE_FILE} and {AFTER_FILE}")
+    after_top = LABEL_HEIGHT + CROP_TOP  # level with the same words in the "before" picture
+    panels = [("Before", before, MARGIN, LABEL_HEIGHT), ("After", after, after_left, after_top)]
+    for label, picture, left, top in panels:
+        draw.text((left + picture.width // 2, top - 40), label, fill=INK, font=font(52), anchor="mm")
+        canvas.paste(picture, (left, top))
+        draw.rectangle([left, top, left + picture.width, top + picture.height], outline=LINE, width=3)
+    draw_crop_box(draw, MARGIN + 14, after_top, MARGIN + before.width - 14, LABEL_HEIGHT + CROP_BOTTOM)
+    draw_arrow(draw, after_left - ARROW_SPACE + 30, after_left - 25, after_top + after.height // 2)
+    canvas.save(EXAMPLE_FILE)
+    print(f"Saved {EXAMPLE_FILE}")
 
 
 if __name__ == "__main__":

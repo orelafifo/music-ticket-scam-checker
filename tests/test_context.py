@@ -3,7 +3,13 @@ from datetime import date
 import pytest
 
 from scam_checker.context.artists import load_artist_suggestions, matches_artist
-from scam_checker.context.seller import KeywordSourceCategoriser, SellerAccount, SellerSource, months_since
+from scam_checker.context.seller import (
+    KeywordSourceCategoriser,
+    SellerAccount,
+    SellerSource,
+    months_since,
+    parse_join_year,
+)
 
 # --- artist -----------------------------------------------------------------
 
@@ -57,6 +63,16 @@ def test_account_age_from_the_join_date():
     assert months_since(2024, 3, today) == 32
     # No month: January is assumed, so the account never looks newer than it could be.
     assert months_since(2026, None, today) == 10
+
+
+@pytest.mark.parametrize(("typed", "year"), [("2004", 2004), (" 1999 ", 1999), ("2026", 2026)])
+def test_older_join_years_can_be_typed(typed, year):
+    assert parse_join_year(typed, date(2026, 11, 20)) == year
+
+
+@pytest.mark.parametrize("typed", ["2027", "1850", "04", "last year", "-2004", ""])
+def test_a_typed_join_year_that_makes_no_sense_is_refused(typed):
+    assert parse_join_year(typed, date(2026, 11, 20)) is None
 
 
 def test_not_available_is_shown_as_unknown():
