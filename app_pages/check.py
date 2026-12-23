@@ -249,8 +249,23 @@ def ask_for_crop(image: Image.Image) -> CropBox | None:
     # The cropper draws the image at its full size, which runs past the questions column, so a
     # smaller copy is shown and the box is scaled back to the full-quality image that gets read.
     shown, scale = fit_for_display(image, CROPPER_MAX_WIDTH, CROPPER_MAX_HEIGHT)
-    crop_box = choose_crop(shown).scaled_to(image.size, scale)
+    crop_box = remembered_crop(shown).scaled_to(image.size, scale)
     return None if crop_box.covers_most_of(image.size) else crop_box
+
+
+def remembered_crop(shown: Image.Image) -> CropBox:
+    """The crop box, put back where the user left it if they have been to another page.
+
+    Streamlit forgets the box on such a visit. Without this, the crop, and so the result, would be lost.
+    """
+    screenshot_id = fingerprint(shown.tobytes())
+    key = f"crop-box-{screenshot_id}-{st.session_state.get('check_round', 0)}"
+    if key not in st.session_state:  # first time for this screenshot, or back from another page
+        last_id, last_box = st.session_state.get("last_crop", ("", None))
+        st.session_state.crop_start = last_box if last_id == screenshot_id else None
+    box = choose_crop(shown, key, st.session_state.crop_start)
+    st.session_state.last_crop = (screenshot_id, box)
+    return box
 
 
 CROPPER_MAX_WIDTH = 450  # fits the page column

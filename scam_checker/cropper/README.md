@@ -8,5 +8,6 @@ usability testers found them hard to see.
 
 - the 8 points are solid black with a white outline, and bigger (16 pixels)
 - the points show straight away, and stay after a click outside the box
+- the picture shrinks to fit a phone screen, so no points are cut off
 
 `__init__.py` is a shorter version of the original's Python code, keeping only what this app uses.
