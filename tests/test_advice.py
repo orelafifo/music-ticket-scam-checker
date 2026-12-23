@@ -21,4 +21,4 @@ def test_low_risk_only_gets_the_basic_protections():
 
 
 def test_every_risk_level_has_a_closing_line():
-    assert "Report Fraud" in CLOSING["High"] and "looks OK" in CLOSING["Low"]
+    assert "Report Fraud" in CLOSING["High"] and "doesn't mean it's safe" in CLOSING["Low"]

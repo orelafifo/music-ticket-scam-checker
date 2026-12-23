@@ -74,7 +74,10 @@ CLOSING = {
         "paid, contact your bank straight away and report it to Report Fraud (reportfraud.police.uk, 0300 123 2040)."
     ),
     "Medium": "If anything doesn't add up, don't pay until you've checked the points above.",
-    "Low": "This looks OK. Still pay with a protected method, and keep the messages until after the event.",
+    "Low": (
+        "No strong warning signs were found, but that doesn't mean it's safe. Still pay with a protected method, and "
+        "keep the messages until after the event."
+    ),
 }
 
 

@@ -501,17 +501,22 @@ def show_result(check) -> None:
     verdict = check.verdict
     headline = f"{RISK_ICONS[check.risk]} {check.risk} risk"
     if check.risk == "High":
-        st.error(f"### {headline}\nThis looks like a scam. Don't pay until you've read the points below.")
+        st.error(f"### {headline}\nThis has strong signs of a scam. Don't pay until you've read the points below.")
     elif check.risk == "Medium":
         st.warning(f"### {headline}\nThere are some warning signs. Check the points below before you pay.")
     else:
         st.success(f"### {headline}\nNo strong scam signs found.")
-    st.metric("Scam risk score", f"{check.score_percent}%", help="Worked out from the warning signs found.")
+    st.metric("Scam risk score", score_text(check.score_percent), help="Worked out from the warning signs found.")
     for reason in check.forced_by:
         st.caption(f"High risk because: {reason} This always gives a warning.")
     # One sign per line, with the emoji as the bullet.
     if verdict.reasons:
         st.markdown("**Warning signs:**  \n" + "  \n".join(f"🚩 {reason}" for reason in verdict.reasons))
+def score_text(score_percent: int) -> str:
+    """Never "100%": the score is an estimate from warning signs, not proof."""
+    return "Over 99%" if score_percent > 99 else f"{score_percent}%"
+
+
     if verdict.good_signs:
         st.markdown("**Good signs:**  \n" + "  \n".join(f"✅ {sign}" for sign in verdict.good_signs))
     for tip in verdict.tips:

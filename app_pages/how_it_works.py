@@ -36,8 +36,9 @@ medium.warning(
     "Some warning signs. Check the points shown before you pay."
 )
 high.error(
-    f"**🔴 High risk** ({warning_level:.0%} or more)\n\nThis looks like a scam. Don't pay until you've read the "
-    "points shown. Some checks always give High risk: an event that doesn't match the official one, "
+    f"**🔴 High risk** ({warning_level:.0%} or more)\n\n"
+    "This has strong signs of a scam. **Don't pay until you've read the "
+    "points shown.** Some checks always give High risk: an event that doesn't match the official one, "
     "or a website on a scam list."
 )
 
