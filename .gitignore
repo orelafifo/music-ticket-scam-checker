@@ -20,3 +20,6 @@ emissions.csv
 
 # Privacy-safe check log (scam_checker/check_log.py): stays on this computer
 logs/
+
+# Usability questionnaire answers: testers were told only Orela and the markers see individual answers
+data/sus/*.xlsx
