@@ -38,6 +38,7 @@ from scam_checker.context.seller import (
 )
 from scam_checker.context.where_found import OTHER, WEBSITE, WHERE_FOUND_OPTIONS
 from scam_checker.cropper import choose_crop
+from scam_checker.demo_link import show_demo_link
 from scam_checker.experience_log import log_rating
 from scam_checker.local_ai import CHECKER_NOT_READY, LocalAIError
 from scam_checker.privacy.ai_names import OllamaNameFinder
@@ -156,6 +157,7 @@ def show_header() -> None:
     with reset:
         show_new_check_button("top")
     st.caption("Upload a screenshot of a ticket listing or chat, answer a few questions, and get a scam check.")
+    show_demo_link()
 
 
 def ask_for_artist() -> str:

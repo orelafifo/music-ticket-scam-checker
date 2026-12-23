@@ -2,6 +2,8 @@
 
 import streamlit as st
 
+from scam_checker.demo_link import show_demo_link
+
 GOV_UK = "https://www.gov.uk/government/news/16m-lost-to-gig-ticket-scams-as-public-urged-to-take-caution"
 IRISH_TIMES = "https://www.irishtimes.com/world/uk/2025/04/23/oasis-fans-in-uk-have-lost-more-than-2m-to-ticket-scams"
 STV = "https://news.stv.tv/entertainment/oasis-fans-falling-for-ticket-scams-have-lost-346-on-average-major-bank-finds"
@@ -21,6 +23,7 @@ st.write(
 st.markdown(START_BUTTON_STYLE, unsafe_allow_html=True)
 if st.button("🔍  Start a check  →", type="primary", key="start"):
     st.switch_page("app_pages/check.py")
+show_demo_link()
 
 works, signs = st.columns(2)
 with works, st.container(border=True, height="stretch"):
