@@ -251,25 +251,23 @@ def ask_for_crop(image: Image.Image) -> CropBox | None:
 
 CROPPER_MAX_WIDTH = 450  # fits the questions column on a laptop screen
 CROPPER_MAX_HEIGHT = 700
-CROP_EXAMPLE_BEFORE = "examples/fake_whatsapp_chat.png"
-CROP_EXAMPLE_AFTER = "examples/fake_whatsapp_chat_cropped.png"
+CROP_EXAMPLE_BEFORE = "examples/instagram_chat.png"
+CROP_EXAMPLE_AFTER = "examples/instagram_chat_cropped.png"
 
 
 def show_crop_example() -> None:
     """A before and after, shown before the user decides whether to crop."""
-    st.markdown("**💡 Example crop:** keep just the messages, and leave out the contact name and phone bars.")
-    before, arrow, after, _ = st.columns([1, 0.35, 1, 1.2], vertical_alignment="center")
+    st.markdown("**💡 Example crop:** keep **just the listing or messages**, and leave out the name and phone bars.")
+    before, arrow, after = st.columns([1, 0.2, 1], vertical_alignment="center")
     # Text alternatives for screen readers (WCAG 1.1.1 Non-text content).
-    before.image(
+    before.container(border=True).image(
         CROP_EXAMPLE_BEFORE,
-        width=130,
         caption="Before",
-        alt="Before: a whole chat screenshot, with the contact name at the top and the typing bar at the bottom.",
+        alt="Before: a whole Instagram chat, with the seller's name at the top and the typing bar at the bottom.",
     )
     arrow.markdown("## →")
-    after.image(
+    after.container(border=True).image(
         CROP_EXAMPLE_AFTER,
-        width=130,
         caption="After",
         alt="After: the same screenshot cropped to just the messages.",
     )
