@@ -123,7 +123,7 @@ The `.env` file is never uploaded to GitHub. Google's free key is for non-commer
 streamlit run app.py
 ```
 
-It opens in your browser with four pages: **Why it matters** (UK ticket fraud figures, with sources), **Check a listing** (the checker), **How it works** and **Spot the scam** (the warning signs, for users). The sidebar shows whether Ollama is ready before you upload anything. The checker's code is in `app_pages/check.py`.
+It opens in your browser with four pages, each with a disclaimer at the bottom (the score is guidance, not proof): **Why it matters** (UK ticket fraud figures, with sources), **Check a listing** (the checker), **How it works** and **Spot the scam** (the warning signs, for users). The sidebar shows whether Ollama is ready before you upload anything. The checker's code is in `app_pages/check.py`.
 
 To try it without a real screenshot, upload `examples/fake_whatsapp_chat.png` and type **Dave** as the artist. Everything in that image is made up.
 

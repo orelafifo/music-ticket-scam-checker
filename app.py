@@ -3,7 +3,8 @@
 Run with:  streamlit run app.py
 Developer mode (what Step 1 hands to Step 2):  streamlit run app.py -- --debug
 
-This file sets up the pages and the sidebar. The checker itself is app_pages/check.py.
+This file sets up the pages, the sidebar and the disclaimer at the bottom of every page.
+The checker itself is app_pages/check.py.
 """
 
 from __future__ import annotations
@@ -57,6 +58,20 @@ def keep_check_answers() -> None:
     """Streamlit forgets a page's answers when the user opens another page. Copying them into
     session state here, on every page, keeps them. The upload box can't be set this way:
     check.py keeps the screenshot itself."""
+DISCLAIMER = (
+    "**Disclaimer:** The Music Ticket Scam Checker gives guidance only. Its risk scores are estimates based on "
+    "warning signs, not proof. A score of over 99% doesn't mean a listing is definitely a scam, and a low score "
+    "doesn't mean it's safe. The decision to buy is always yours, and we aren't liable for any losses."
+)
+
+
+def show_disclaimer() -> None:
+    """The footer on every page."""
+    with st.container(key="disclaimer"):
+        st.divider()
+        st.caption(DISCLAIMER)
+
+
     for key in list(st.session_state):
         if str(key).startswith("check-") and not str(key).startswith("check-screenshot"):
             st.session_state[key] = st.session_state[key]
@@ -72,4 +87,8 @@ pages = [
     st.Page("app_pages/how_it_works.py", title="How it works", icon="⚙️", url_path="how-it-works"),
     st.Page("app_pages/spot_the_scam.py", title="Spot the scam", icon="🚩", url_path="spot-the-scam"),
 ]
-st.navigation(pages, position="top").run()
+page = st.navigation(pages, position="top")
+page_area = st.container()
+show_disclaimer()  # drawn before the page runs, so it is there even while a page is still working
+with page_area:
+    page.run()
