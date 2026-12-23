@@ -207,6 +207,7 @@ def ask_for_link() -> LinkReport | None:
 def ask_for_screenshot(artist: str) -> bytes | None:
     st.subheader("3. Upload a screenshot")
     st.info("💡 Tip: try to capture **only** the listing or chat, not your whole screen.")
+    show_crop_example()
     if not artist:
         st.caption("🔒 Choose the artist in step 1 first: that unlocks the upload.")
     upload_key = fresh_key("screenshot")
@@ -242,10 +243,9 @@ def ask_for_screenshot(artist: str) -> bytes | None:
 
 
 def ask_for_crop(image: Image.Image) -> CropBox | None:
-    show_crop_example()
-    if not st.checkbox("Crop the screenshot to just the listing or messages", key=fresh_key("crop")):
-        return None
-    st.caption("Drag the black points so the box covers only the part you want checked.")
+    """The uploaded screenshot with the crop box on it. None if the box is left around the whole picture."""
+    st.markdown("**Crop your screenshot (optional):** drag the black points to keep just the listing or messages.")
+    st.caption("To check the whole screenshot, leave the box as it is.")
     # The cropper draws the image at its full size, which runs past the questions column, so a
     # smaller copy is shown and the box is scaled back to the full-quality image that gets read.
     shown, scale = fit_for_display(image, CROPPER_MAX_WIDTH, CROPPER_MAX_HEIGHT)
@@ -275,7 +275,7 @@ CROP_EXAMPLE_AFTER = "examples/instagram_chat_cropped.png"
 
 
 def show_crop_example() -> None:
-    """A before and after, shown before the user decides whether to crop."""
+    """A before and after, shown above the upload box so the user's own screenshot comes straight after it."""
     st.markdown("**💡 Example crop:** keep **just the listing or messages**, and leave out the name and phone bars.")
     before, arrow, after = st.columns([1, 0.2, 1], vertical_alignment="center")
     # Text alternatives for screen readers (WCAG 1.1.1 Non-text content).

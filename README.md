@@ -33,7 +33,7 @@ In the order the user sees it in the app:
 
 1. **Asks for the artist first**, with suggestions as you type. This stops the artist's name being removed by mistake.
 2. **Asks where you found the tickets** (WhatsApp, Instagram, TikTok, X, Facebook, a forum, a website or other). Choosing **Other** lets you type the answer. Choosing **A website** asks for the link and checks whether the site looks fake or dodgy (see below).
-3. **Shows a tip:** "Try to capture ONLY the listing or chat", then takes the screenshot and lets you **crop** it.
+3. **Shows a tip:** "Try to capture ONLY the listing or chat", then takes the screenshot and shows it straight away with a **crop** box on it (cropping is optional).
 4. **Reads the text on this computer** with Qwen3.5 4B, an AI model that can read images, run by the free Ollama app. Nothing is sent online. The model is only asked to copy the text out; it never judges it. Big screenshots are shrunk first, and the same screenshot is never read twice.
 5. **Removes personal details straight away**, before anything is shown or saved:
    - the top bar (where the other person's name and number sit) and the typing bar, trimmed off automatically before the model sees them (unless you crop the screenshot yourself)
