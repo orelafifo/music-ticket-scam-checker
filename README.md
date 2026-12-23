@@ -207,6 +207,7 @@ scam_checker/
     image_prep.py              Open, crop, trim the app bars, shrink and fingerprint the image
     ocr.py                     Read text with Qwen3.5 4B through Ollama; remember results so nothing is read twice
   cropper/                     The crop box, adjusted from streamlit-cropper (MIT licence, see its README)
+  demo_link.py                 The "Watch a demo" link in the app (change the video link here)
   privacy/
     cleaner.py                 Runs every cleaning stage and counts what was removed
     clutter.py                 Timestamps and app words
